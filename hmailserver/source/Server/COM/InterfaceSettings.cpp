@@ -3038,3 +3038,73 @@ STDMETHODIMP InterfaceSettings::put_PasswordHashAutoUpgradeEnabled(VARIANT_BOOL 
       return COMError::GenerateGenericMessage();
    }
 }
+
+//Note: PCS AG SmtpPickup Directory Changining Start
+
+STDMETHODIMP InterfaceSettings::get_SMTPPickupDirEnabled(VARIANT_BOOL* pVal)
+{
+   try
+   {
+      if (!config_)
+         return GetAccessDenied();
+
+      *pVal = config_->GetSMTPConfiguration()->GetSMTPPickupDirEnabled() ? VARIANT_TRUE : VARIANT_FALSE;
+      return S_OK;
+   }
+   catch (...)
+   {
+      return COMError::GenerateGenericMessage();
+   }
+}
+
+STDMETHODIMP InterfaceSettings::put_SMTPPickupDirEnabled(VARIANT_BOOL newVal)
+{
+   try
+   {
+      if (!config_)
+         return GetAccessDenied();
+
+      config_->GetSMTPConfiguration()->SetSMTPPickupDirEnabled(newVal == VARIANT_TRUE);
+      return S_OK;
+   }
+   catch (...)
+   {
+      return COMError::GenerateGenericMessage();
+   }
+}
+
+STDMETHODIMP InterfaceSettings::get_SMTPPickupDirPath(BSTR* pVal)
+{
+   try
+   {
+      if (!config_)
+         return GetAccessDenied();
+
+
+      *pVal = config_->GetSMTPConfiguration()->GetSMTPPickupDirPath().AllocSysString();
+
+      return S_OK;
+   }
+   catch (...)
+   {
+      return COMError::GenerateGenericMessage();
+   }
+}
+
+STDMETHODIMP InterfaceSettings::put_SMTPPickupDirPath(BSTR newVal)
+{
+   try
+   {
+      if (!config_)
+         return GetAccessDenied();
+
+      HM::String sNewVal = newVal;
+      config_->GetSMTPConfiguration()->SetSMTPPickupDirPath(sNewVal);
+      return S_OK;
+   }
+   catch (...)
+   {
+      return COMError::GenerateGenericMessage();
+   }
+}
+//Note: PCS AG SmtpPickup Directory Changining End

@@ -1,0 +1,128 @@
+{
+  "source": "C:\\Dev\\Projekte\\HmailServer\\hmailserver_08_26",
+  "upstream": "6b2acc9c92afbf00dcb57ee54fa22a49e963752a",
+  "changes": [
+    {
+      "file": "hmailserver/source/Tools/Administrator/Main panes/ucProtocolSMTP.cs",
+      "line": 80,
+      "original": "         //Note: PCS AG SmtpPickup Directory Changining Start\n\n         checkSmtpPickupDir.Checked = settings.SMTPPickupDirEnabled;\n         textSmtpPickupDirPath.Text = settings.SMTPPickupDirPath;\n\n         //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "0392ea22efd9c69b55705b6b1567f88456150e741282745daf1078c334b69fdc"
+    },
+    {
+      "file": "hmailserver/source/Tools/Administrator/Main panes/ucProtocolSMTP.cs",
+      "line": 155,
+      "original": "      //Note: PCS AG SmtpPickup Directory Changining Start\n      private void checkSmtpPickupDir_CheckedChanged(object sender, EventArgs e)\n      {\n         EnableDisable();\n      }\n      //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "0392ea22efd9c69b55705b6b1567f88456150e741282745daf1078c334b69fdc"
+    },
+    {
+      "file": "hmailserver/source/Server/COM/InterfaceSettings.cpp",
+      "line": 2692,
+      "original": "//Note: PCS AG SmtpPickup Directory Changining Start\n\nSTDMETHODIMP InterfaceSettings::get_SMTPPickupDirEnabled(VARIANT_BOOL* pVal)\n{\n   try\n   {\n      if (!config_)\n         return GetAccessDenied();\n\n      *pVal = config_->GetSMTPConfiguration()->GetSMTPPickupDirEnabled() ? VARIANT_TRUE : VARIANT_FALSE;\n      return S_OK;\n   }\n   catch (...)\n   {\n      return COMError::GenerateGenericMessage();\n   }\n}\n\nSTDMETHODIMP InterfaceSettings::put_SMTPPickupDirEnabled(VARIANT_BOOL newVal)\n{\n   try\n   {\n      if (!config_)\n         return GetAccessDenied();\n\n      config_->GetSMTPConfiguration()->SetSMTPPickupDirEnabled(newVal == VARIANT_TRUE);\n      return S_OK;\n   }\n   catch (...)\n   {\n      return COMError::GenerateGenericMessage();\n   }\n}\n\nSTDMETHODIMP InterfaceSettings::get_SMTPPickupDirPath(BSTR* pVal)\n{\n   try\n   {\n      if (!config_)\n         return GetAccessDenied();\n\n\n      *pVal = config_->GetSMTPConfiguration()->GetSMTPPickupDirPath().AllocSysString();\n\n      return S_OK;\n   }\n   catch (...)\n   {\n      return COMError::GenerateGenericMessage();\n   }\n}\n\nSTDMETHODIMP InterfaceSettings::put_SMTPPickupDirPath(BSTR newVal)\n{\n   try\n   {\n      if (!config_)\n         return GetAccessDenied();\n\n      HM::String sNewVal = newVal;\n      config_->GetSMTPConfiguration()->SetSMTPPickupDirPath(sNewVal);\n      return S_OK;\n   }\n   catch (...)\n   {\n      return COMError::GenerateGenericMessage();\n   }\n}\n//Note: PCS AG SmtpPickup Directory Changining End",
+      "source_sha256": "d1b1ecd84fdd6bc36d941e7a2d3896c77dbad747f78d964232c7b6177d89e0d9"
+    },
+    {
+      "file": "hmailserver/source/Server/COM/InterfaceSettings.h",
+      "line": 252,
+      "original": "   //Note: PCS AG SmtpPickup Directory Changining Start\n   STDMETHOD(get_SMTPPickupDirEnabled)(/*[out, retval]*/ VARIANT_BOOL* pVal);\n   STDMETHOD(put_SMTPPickupDirEnabled)(/*[in]*/ VARIANT_BOOL newVal);\n\n   STDMETHOD(get_SMTPPickupDirPath)(/*[out, retval]*/ BSTR* pVal);\n   STDMETHOD(put_SMTPPickupDirPath)(/*[in]*/ BSTR newVal);\n   //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "4f6d379903c203e1096bcf51d45ee92641ba9d5d39e20afcc45f0ce0a848b405"
+    },
+    {
+      "file": "hmailserver/source/Server/hMailServer/hMailServer.idl",
+      "line": 718,
+      "original": "   //Note: PCS AG SmtpPickup Directory Changining Start\n   [propget, id(109), helpstring(\"SMTP Enable Pickup Dir\")] HRESULT SMTPPickupDirEnabled([out, retval] VARIANT_BOOL* pVal);\n   [propput, id(109), helpstring(\"SMTP Enable Pickup Dir\")] HRESULT SMTPPickupDirEnabled([in] VARIANT_BOOL newVal);\n\n   [propget, id(110), helpstring(\"SMTP Pickup Dir Path\")] HRESULT SMTPPickupDirPath([out, retval] BSTR* pVal);\n   [propput, id(110), helpstring(\"SMTP Pickup Dir Path\")] HRESULT SMTPPickupDirPath([in] BSTR newVal);\n\n   //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "8ca26d11df3811f494cf267b72da7b81e014b501f890ea2cef5bfbb962fef7d5"
+    },
+    {
+      "file": "hmailserver/source/Server/SMTP/SMTPConfiguration.cpp",
+      "line": 312,
+      "original": "   //Note: PCS AG SmtpPickup Directory Changining Start\n   void\n      SMTPConfiguration::SetSMTPPickupDirEnabled(bool bIsenabled)\n   {\n      GetSettings_()->SetBool(PROPERTY_SMTPPICKENABLE, bIsenabled);\n   }\n\n   bool\n      SMTPConfiguration::GetSMTPPickupDirEnabled()\n   {\n      return GetSettings_()->GetBool(PROPERTY_SMTPPICKENABLE);\n   }\n\n   String\n      SMTPConfiguration::GetSMTPPickupDirPath() const\n   {\n      return GetSettings_()->GetString(PROPERTY_SMTPPICKPATH);\n   }\n\n   void\n      SMTPConfiguration::SetSMTPPickupDirPath(const String& sPath)\n   {\n      GetSettings_()->SetString(PROPERTY_SMTPPICKPATH, sPath);\n   }\n\n   //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "c1f44e02e9efd207b5d9178a7eb7e4cbe86927a49fbab773888719e2513be1a0"
+    },
+    {
+      "file": "hmailserver/source/Server/SMTP/SMTPConfiguration.h",
+      "line": 91,
+      "original": "      //Note: PCS AG SmtpPickup Directory Changining Start\n      void SetSMTPPickupDirEnabled(bool bIsenabled);\n      bool GetSMTPPickupDirEnabled();\n      String GetSMTPPickupDirPath() const;\n      void SetSMTPPickupDirPath(const String& sPath);\n      //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "0eeb98bde1ad9209d67752b40d27e639e86d7c43190fabdddf2dc8ec3e58fb85"
+    },
+    {
+      "file": "hmailserver/source/Server/Common/Application/Application.cpp",
+      "line": 40,
+      "original": "//Note: PCS AG SmtpPickup Directory Changining Start\n#include \"../../ExternalPickup/ExternalPickup.h\"\n//Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "96da72a641b857892c0806fb43db263ef0846d980ece4075f532fae56d5b7039"
+    },
+    {
+      "file": "hmailserver/source/Server/Common/Application/Application.cpp",
+      "line": 337,
+      "original": "      //Note: PCS AG SmtpPickup Directory Changining Start\n      if (Configuration::Instance()->GetSmtpPickupEnabled())\n      {\n         ExternalPickup::Instance()->Start();\n      }\n      //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "96da72a641b857892c0806fb43db263ef0846d980ece4075f532fae56d5b7039"
+    },
+    {
+      "file": "hmailserver/source/Server/Common/Application/Configuration.cpp",
+      "line": 36,
+      "original": "//Note: PCS AG SmtpPickup Directory Changining Start\n#include \"../../ExternalPickup/ExternalPickup.h\"\n//Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "fd55f6d6115cc75692009c5821edc3304e44dea587992d9cff73f1837753f15b"
+    },
+    {
+      "file": "hmailserver/source/Server/Common/Application/Configuration.cpp",
+      "line": 702,
+      "original": "   //Note: PCS AG SmtpPickup Directory Changining Start\n\n   bool\n      Configuration::GetSmtpPickupEnabled()\n   {\n      return property_set_->GetBool(PROPERTY_SMTPPICKENABLE);\n   }\n\n   void\n      Configuration::SetSmtpPickupEnabled(bool enable)\n   {\n      if (enable)\n         ExternalPickup::Instance()->Start();\n      else\n         ExternalPickup::Instance()->Stop();\n\n      property_set_->SetBool(PROPERTY_SMTPPICKENABLE, enable);\n   }\n   void\n      Configuration::SetSmtpPickupDir(String& NewVal)\n   {\n      property_set_->SetString(PROPERTY_SMTPPICKPATH, NewVal);\n   }\n\n   String\n      Configuration::GetSmtpPickupDir() const\n   {\n      return property_set_->GetString(PROPERTY_SMTPPICKPATH);\n   }\n   //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "fd55f6d6115cc75692009c5821edc3304e44dea587992d9cff73f1837753f15b"
+    },
+    {
+      "file": "hmailserver/source/Server/Common/Application/Configuration.h",
+      "line": 173,
+      "original": "      //Note: PCS AG SmtpPickup Directory Changining Start\n\n      bool GetSmtpPickupEnabled();\n      void SetSmtpPickupEnabled(bool enable);\n\n      String GetSmtpPickupDir() const;\n      void SetSmtpPickupDir(String& NewVal);\n\n      //Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "2016889789244fa11f6704ee9db6cdc72327a78cbd59f16a61f917cd717d8b83"
+    },
+    {
+      "file": "hmailserver/source/Server/Common/Application/Constants.h",
+      "line": 141,
+      "original": "//Note: PCS AG SmtpPickup Directory Changining Start\n#define PROPERTY_SMTPPICKENABLE\t\t\t\t_T(\"SmtpPickupDirEnable\")\n#define PROPERTY_SMTPPICKPATH\t\t\t\t_T(\"SmtpPickupDirPath\")\n//Note: PCS AG SmtpPickup Directory Changining End\n",
+      "source_sha256": "c874637b346ff1c2a361565f527471bb0c24c7943ccf0603b0297e94c987160f"
+    },
+    {
+      "file": "hmailserver/source/Server/Common/BO/Message.h",
+      "line": 93,
+      "original": "      //Note: PCS AG WatchDog Changining Start\n      __int64 GetRouteID() const { return message_route_id_; }\n      void SetRouteID(__int64 MsgRouteID) { message_route_id_ = (int)MsgRouteID; }\n      //Note: PCS AG WatchDog Changining End\n",
+      "source_sha256": "7b4878c3bcb3eb7f0724074e0c399cd85fcdee98242f7feac66acede23203bdd"
+    },
+    {
+      "file": "hmailserver/source/Server/Common/BO/Message.h",
+      "line": 115,
+      "original": "      //Note: PCS AG WatchDog Changining Start\n      int message_route_id_;\n      //Note: PCS AG WatchDog Changining End\n",
+      "source_sha256": "7b4878c3bcb3eb7f0724074e0c399cd85fcdee98242f7feac66acede23203bdd"
+    },
+    {
+      "file": "hmailserver/source/Server/ExternalPickup/ExternalPickup.cpp",
+      "source_sha256": "a62c686a242972b699babadc10e4e7c87bb4c34d65e0bd1c7e74f4aa95583411",
+      "kind": "additional source dependency"
+    },
+    {
+      "file": "hmailserver/source/Server/ExternalPickup/ExternalPickup.h",
+      "source_sha256": "d21a439f2366a97a9528c5a98115330758c43fce9cff7b9066571b3695d2e734",
+      "kind": "additional source dependency"
+    }
+  ],
+  "additional_dependencies": [
+    {
+      "file": "hmailserver/source/Tools/Administrator/Main panes/ucProtocolSMTP.Designer.cs",
+      "source_sha256": "e061918f8d01bdc86b8d437517efca1abd2036d27828a33505b0130a59b0156e"
+    },
+    {
+      "file": "hmailserver/source/Server/hMailServer/hMailServer.vcxproj",
+      "source_sha256": "c77d0cb25bb3a23275eede12e21bceeffdb641e0df9bf7bfbf949d687c58f94b"
+    },
+    {
+      "file": "hmailserver/source/DBScripts/CreateTablesMYSQL.sql",
+      "source_sha256": "c0d2eabf8db0d4a9eec506f589d0486af9e7ba649479752a23bffd6a2253c6c1"
+    },
+    {
+      "file": "hmailserver/source/DBScripts/CreateTablesMSSQL.sql",
+      "source_sha256": "5e6f90050f2ef904fb80384bd82e2d98ea525b7f2c21ae6fcb44218560a7cb31"
+    },
+    {
+      "file": "hmailserver/source/DBScripts/CreateTablesPGSQL.sql",
+      "source_sha256": "d9f36f88e27c2eeef751ce17632ae136321624c93e553fef0a92f2b587d75828"
+    }
+  ]
+}

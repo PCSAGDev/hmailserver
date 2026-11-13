@@ -47,6 +47,7 @@ namespace HM
 
       message_account_id_ = other.message_account_id_;
       message_folder_id_ = other.message_folder_id_;
+      message_route_id_ = other.message_route_id_;
 
       message_state_ = other.message_state_;
       no_of_retries_ = other.no_of_retries_;
@@ -62,6 +63,7 @@ namespace HM
       message_account_id_ = 0;
       message_state_ = Created;
       message_folder_id_ = 0;
+      message_route_id_ = 0;
       message_size_ = 0;
       no_of_retries_ = 0;
       uid_ = 0;

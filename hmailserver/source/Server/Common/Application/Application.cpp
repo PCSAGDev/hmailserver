@@ -37,6 +37,10 @@
 #include "../../IMAP/IMAPConfiguration.h"
 #include "../../ExternalFetcher/ExternalFetchManager.h"
 
+//Note: PCS AG SmtpPickup Directory Changining Start
+#include "../../ExternalPickup/ExternalPickup.h"
+//Note: PCS AG SmtpPickup Directory Changining End
+
 #include "../Threading/WorkQueueManager.h"
 #include "../Tracking/NotificationServer.h"
 #include "SessionManager.h"
@@ -330,6 +334,7 @@ namespace HM
          MessageIndexer::Instance()->Start();
       }
 
+
       start_time_ = Time::GetCurrentDateTime();
 
       scheduler_->GetIsStartedEvent().Wait();
@@ -338,6 +343,13 @@ namespace HM
       io_service_->GetIsStartedEvent().Wait();
 
       ServerStatus::Instance()->SetState(ServerStatus::StateRunning);
+      //Note: PCS AG SmtpPickup Directory Changining Start
+      if (Configuration::Instance()->GetSmtpPickupEnabled())
+      {
+         ExternalPickup::Instance()->Start();
+      }
+      //Note: PCS AG SmtpPickup Directory Changining End
+
       LOG_APPLICATION("Servers started.")
 
       return true;
@@ -404,6 +416,7 @@ namespace HM
       }
 
       ServerStatus::Instance()->SetState(ServerStatus::StateStopping);
+      ExternalPickup::Instance()->Stop();
 
       LOG_DEBUG("Application::StopServers() - Removing server work queue");
       // Then remove the main server.

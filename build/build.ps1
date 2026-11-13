@@ -1,7 +1,8 @@
 Param(
 	[string]$Configuration = 'Debug',
 	[switch]$Clean,
-	[switch]$NoServiceStop
+	[switch]$NoServiceStop,
+    [string]$VCToolsInstallDir
 )
 
 $scriptRoot = Split-Path -Parent $MyInvocation.MyCommand.Definition
@@ -45,6 +46,11 @@ $msbuildArgs = @(
 	'/p:PreBuildEventUseInBuild=false'
 	'/p:PostBuildEventUseInBuild=false'
 )
+
+if ($VCToolsInstallDir) {
+    $toolsPath = (Resolve-Path -LiteralPath $VCToolsInstallDir).Path.Replace("\", "/").TrimEnd("/") + "/"
+    $msbuildArgs += "/p:VCToolsInstallDir=$toolsPath"
+}
 
 # The service holds the executable this build is about to write. The project's
 # pre-build event would stop it, but the events are disabled above.

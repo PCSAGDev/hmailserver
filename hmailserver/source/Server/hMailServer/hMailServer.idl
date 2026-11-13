@@ -752,6 +752,15 @@ interface IInterfaceSettings : IDispatch{
 
    [id(117), helpstring("Replaces the SRS secret with a newly generated one. Every address already handed out stops being reversible, so bounces on their way back to their senders are lost.")] HRESULT RotateSRSSecret();
 
+   //Note: PCS AG SmtpPickup Directory Changining Start
+   [propget, id(10001), helpstring("SMTP Enable Pickup Dir")] HRESULT SMTPPickupDirEnabled([out, retval] VARIANT_BOOL* pVal);
+   [propput, id(10001), helpstring("SMTP Enable Pickup Dir")] HRESULT SMTPPickupDirEnabled([in] VARIANT_BOOL newVal);
+
+   [propget, id(10002), helpstring("SMTP Pickup Dir Path")] HRESULT SMTPPickupDirPath([out, retval] BSTR* pVal);
+   [propput, id(10002), helpstring("SMTP Pickup Dir Path")] HRESULT SMTPPickupDirPath([in] BSTR newVal);
+
+   //Note: PCS AG SmtpPickup Directory Changining End
+
 };
 
 

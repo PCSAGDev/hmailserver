@@ -275,6 +275,14 @@ END_COM_MAP()
    STDMETHOD(get_PasswordHashAutoUpgradeEnabled)(/*[out, retval]*/ VARIANT_BOOL *pVal);
    STDMETHOD(put_PasswordHashAutoUpgradeEnabled)(/*[in]*/ VARIANT_BOOL newVal);
 
+   //Note: PCS AG SmtpPickup Directory Changining Start
+   STDMETHOD(get_SMTPPickupDirEnabled)(/*[out, retval]*/ VARIANT_BOOL* pVal);
+   STDMETHOD(put_SMTPPickupDirEnabled)(/*[in]*/ VARIANT_BOOL newVal);
+
+   STDMETHOD(get_SMTPPickupDirPath)(/*[out, retval]*/ BSTR* pVal);
+   STDMETHOD(put_SMTPPickupDirPath)(/*[in]*/ BSTR newVal);
+   //Note: PCS AG SmtpPickup Directory Changining End
+
    bool LoadSettings();
 
 private:

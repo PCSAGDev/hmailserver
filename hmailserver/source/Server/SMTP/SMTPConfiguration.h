@@ -101,6 +101,13 @@ namespace HM
       int GetSRSHashLength();
       void SetSRSHashLength(int newValue);
 
+      //Note: PCS AG SmtpPickup Directory Changining Start
+      void SetSMTPPickupDirEnabled(bool bIsenabled);
+      bool GetSMTPPickupDirEnabled();
+      String GetSMTPPickupDirPath() const;
+      void SetSMTPPickupDirPath(const String& sPath);
+      //Note: PCS AG SmtpPickup Directory Changining End
+
       void OnPropertyChanged(std::shared_ptr<Property> pProperty);
 
       std::shared_ptr<IncomingRelays> GetIncomingRelays() {return incoming_relays_;}

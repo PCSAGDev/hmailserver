@@ -90,6 +90,11 @@ namespace HM
       void SetCreateTime(const String &sCreateTime) {create_time_ = sCreateTime; }
       String GetCreateTime() const {return create_time_; }
 
+      //Note: PCS AG WatchDog Changining Start
+      __int64 GetRouteID() const { return message_route_id_; }
+      void SetRouteID(__int64 MsgRouteID) { message_route_id_ = MsgRouteID; }
+      //Note: PCS AG WatchDog Changining End
+
       std::shared_ptr<MessageRecipients> GetRecipients();
 
       bool XMLStore(XNode *pParentNode, int iOptions);
@@ -106,6 +111,10 @@ namespace HM
       
       int message_account_id_;
       int message_folder_id_;
+
+      //Note: PCS AG WatchDog Changining Start
+      __int64 message_route_id_;
+      //Note: PCS AG WatchDog Changining End
 
       short message_state_;
       short no_of_retries_;

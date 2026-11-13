@@ -14,12 +14,30 @@ namespace hMailServer.Administrator
         public ucProtocolSMTP()
         {
             InitializeComponent();
+            InitializePickupTab();
 
             DirtyChecker.SubscribeToChange(this, OnContentChanged);
 
             new TabOrderManager(this).SetTabOrder(TabOrderManager.TabScheme.AcrossFirst);
 
             comboConnectionSecurity.AddItems(ConnectionSecurityTypes.Get(true));
+        }
+
+        private readonly Controls.ucCheckbox checkSmtpPickupDir = new Controls.ucCheckbox();
+        private readonly ucText textSmtpPickupDirPath = new ucText();
+
+        private void InitializePickupTab()
+        {
+            var page = new TabPage(Strings.Localize("Pickup Directory"));
+            checkSmtpPickupDir.Text = Strings.Localize("Enable SMTP Pickup Directory");
+            checkSmtpPickupDir.SetBounds(15, 14, 400, 24);
+            checkSmtpPickupDir.CheckedChanged += checkSmtpPickupDir_CheckedChanged;
+            var label = new Label { Text = Strings.Localize("Pickup Directory Path"), AutoSize = true };
+            label.SetBounds(15, 48, 400, 20);
+            textSmtpPickupDirPath.SetBounds(15, 72, 400, 24);
+            textSmtpPickupDirPath.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            page.Controls.AddRange(new Control[] { checkSmtpPickupDir, label, textSmtpPickupDirPath });
+            tabControl.TabPages.Add(page);
         }
 
         public void OnLeavePage()
@@ -81,6 +99,13 @@ namespace hMailServer.Administrator
             checkSRSEnabled.Checked = settings.SRSEnabled;
             textSRSMaxAgeDays.Number = settings.SRSMaxAgeDays;
 
+         //Note: PCS AG SmtpPickup Directory Changining Start
+
+         checkSmtpPickupDir.Checked = settings.SMTPPickupDirEnabled;
+         textSmtpPickupDirPath.Text = settings.SMTPPickupDirPath;
+
+         //Note: PCS AG SmtpPickup Directory Changining End
+
             EnableDisable();
 
             Marshal.ReleaseComObject(settings);
@@ -124,6 +149,9 @@ namespace hMailServer.Administrator
             settings.SRSEnabled = checkSRSEnabled.Checked;
             settings.SRSMaxAgeDays = textSRSMaxAgeDays.Number;
 
+            settings.SMTPPickupDirPath = textSmtpPickupDirPath.Text;
+            settings.SMTPPickupDirEnabled = checkSmtpPickupDir.Checked;
+
             DirtyChecker.SetClean(this);
 
             Marshal.ReleaseComObject(settings);
@@ -139,6 +167,7 @@ namespace hMailServer.Administrator
             textMaxNumberOfInvalidCommands.Enabled = checkDisconnectInvalidClients.Checked;
 
             textSRSMaxAgeDays.Enabled = checkSRSEnabled.Checked;
+            textSmtpPickupDirPath.Enabled = checkSmtpPickupDir.Checked;
         }
 
         public void LoadResources()
@@ -160,5 +189,12 @@ namespace hMailServer.Administrator
         {
             EnableDisable();
         }
+      //Note: PCS AG SmtpPickup Directory Changining Start
+      private void checkSmtpPickupDir_CheckedChanged(object sender, EventArgs e)
+      {
+         EnableDisable();
+      }
+      //Note: PCS AG SmtpPickup Directory Changining End
+
     }
 }

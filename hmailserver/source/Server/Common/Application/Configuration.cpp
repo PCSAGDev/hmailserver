@@ -33,6 +33,11 @@
 
 #include "../Application/MessageIndexer.h"
 
+//Note: PCS AG SmtpPickup Directory Changining Start
+#include "../../ExternalPickup/ExternalPickup.h"
+#include "../Util/ServerStatus.h"
+//Note: PCS AG SmtpPickup Directory Changining End
+
 #ifdef _DEBUG
 #define DEBUG_NEW new(_NORMAL_BLOCK, __FILE__, __LINE__)
 #define new DEBUG_NEW
@@ -57,6 +62,9 @@ namespace HM
    {
       IPAddress address;
       ipv6_available_ = address.TryParse("::F", false);
+
+      if (!ExternalPickup::EnsureSettings())
+         return false;
 
       property_set_ = std::shared_ptr<PropertySet>(new PropertySet());
       property_set_->Refresh();
@@ -109,6 +117,14 @@ namespace HM
 
       if (smtp_configuration_)
          smtp_configuration_->OnPropertyChanged(pProperty);
+
+      if (smtp_configuration_ &&
+          (sPropertyName == PROPERTY_SMTPPICKENABLE || sPropertyName == PROPERTY_SMTPPICKPATH))
+      {
+         ExternalPickup::Instance()->Stop();
+         if (ServerStatus::Instance()->GetState() == ServerStatus::StateRunning && GetSmtpPickupEnabled())
+            ExternalPickup::Instance()->Start();
+      }
    }
 
 
@@ -769,6 +785,32 @@ namespace HM
       crash_simulation_mode_ = mode;
    }
 
+
+   //Note: PCS AG SmtpPickup Directory Changining Start
+
+   bool
+      Configuration::GetSmtpPickupEnabled()
+   {
+      return property_set_->GetBool(PROPERTY_SMTPPICKENABLE);
+   }
+
+   void
+      Configuration::SetSmtpPickupEnabled(bool enable)
+   {
+      property_set_->SetBool(PROPERTY_SMTPPICKENABLE, enable);
+   }
+   void
+      Configuration::SetSmtpPickupDir(String& NewVal)
+   {
+      property_set_->SetString(PROPERTY_SMTPPICKPATH, NewVal);
+   }
+
+   String
+      Configuration::GetSmtpPickupDir() const
+   {
+      return property_set_->GetString(PROPERTY_SMTPPICKPATH);
+   }
+   //Note: PCS AG SmtpPickup Directory Changining End
 
    bool 
    Configuration::XMLStore(XNode *pBackupNode)

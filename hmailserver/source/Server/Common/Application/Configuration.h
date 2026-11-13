@@ -189,6 +189,16 @@ namespace HM
       // server has finished starting - the administrator password, for one - has to
       // cope with the settings not being there.
 
+      //Note: PCS AG SmtpPickup Directory Changining Start
+
+      bool GetSmtpPickupEnabled();
+      void SetSmtpPickupEnabled(bool enable);
+
+      String GetSmtpPickupDir() const;
+      void SetSmtpPickupDir(String& NewVal);
+
+      //Note: PCS AG SmtpPickup Directory Changining End
+
       std::shared_ptr<PropertySet> GetSettings() const;
 
       std::shared_ptr<ServerMessages> GetServerMessages() {return server_messages_;}

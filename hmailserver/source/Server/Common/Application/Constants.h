@@ -154,3 +154,8 @@
 #define PROPERTY_SRS_HASHLENGTH                 _T("SRSHashLength")
 
 #define REQUIRED_DB_VERSION            5713
+
+//Note: PCS AG SmtpPickup Directory Changining Start
+#define PROPERTY_SMTPPICKENABLE				_T("SmtpPickupDirEnable")
+#define PROPERTY_SMTPPICKPATH				_T("SmtpPickupDirPath")
+//Note: PCS AG SmtpPickup Directory Changining End

@@ -420,6 +420,33 @@ namespace HM
       }
    }
 
+   //Note: PCS AG SmtpPickup Directory Changining Start
+   void
+      SMTPConfiguration::SetSMTPPickupDirEnabled(bool bIsenabled)
+   {
+      GetSettings_()->SetBool(PROPERTY_SMTPPICKENABLE, bIsenabled);
+   }
+
+   bool
+      SMTPConfiguration::GetSMTPPickupDirEnabled()
+   {
+      return GetSettings_()->GetBool(PROPERTY_SMTPPICKENABLE);
+   }
+
+   String
+      SMTPConfiguration::GetSMTPPickupDirPath() const
+   {
+      return GetSettings_()->GetString(PROPERTY_SMTPPICKPATH);
+   }
+
+   void
+      SMTPConfiguration::SetSMTPPickupDirPath(const String& sPath)
+   {
+      GetSettings_()->SetString(PROPERTY_SMTPPICKPATH, sPath);
+   }
+
+   //Note: PCS AG SmtpPickup Directory Changining End
+
    void 
    SMTPConfiguration::OnPropertyChanged(std::shared_ptr<Property> pProperty)
    {

@@ -1,0 +1,91 @@
+# PCS-Anpassungen an hMailServer
+
+Arbeitsbranch: `pcs/main`. `origin/master` bleibt der unveränderte Upstream von
+https://github.com/hmailserver/hmailserver. Der Import basiert auf
+`6b2acc9c92afbf00dcb57ee54fa22a49e963752a` und der ausschließlich gelesenen Quelle
+`C:\Dev\Projekte\HmailServer\hmailserver_08_26`.
+
+## Künftige Updates
+
+Änderungen an PCS auf `pcs/main` committen. Anschließend im Projektordner:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File pcs\Update-Upstream.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File pcs\Prepare-Dependencies.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File pcs\Build.ps1
+```
+
+Das Update-Skript verlangt einen sauberen Arbeitsbaum, lädt `origin/master` und
+führt einen normalen Git-Merge durch. Die PCS-Commits bleiben erhalten. Bei
+Konflikten stoppt es; Konflikte müssen fachlich geprüft werden. Danach `git add`
+und `git commit`, oder zum Abbrechen `git merge --abort`. Auch ein konfliktfreier
+Merge ersetzt keine Regressionstests. Upstream-Änderungen können Anpassungen an
+APIs, Bibliotheksversionen und Verhalten erfordern. Kein Skript pusht auf GitHub.
+
+`git diff origin/master...pcs/main` zeigt die PCS-Anpassungsschicht.
+`pcs/import-manifest.json` enthält die 15 ursprünglichen markierten Blöcke in
+11 Dateien und Hashes sowie die zwei ergänzenden ExternalPickup-Quelldateien.
+Zusätzlich waren Projekt-Einträge, die drei CreateTables-Skripte und die
+Pickup-Oberfläche im alten Designer erforderlich. Die Oberfläche wird jetzt als
+eigener Tab ergänzt, ohne die aktuellen Upstream-Tabs zu ersetzen.
+
+## Übernommenes Verhalten und Korrekturen
+
+- SMTP Pickup: `.eml` aus dem konfigurierten Ordner lesen; Absender aus From,
+  Empfänger aus To und Cc; `onlylocal.` begrenzt auf lokale Konten.
+- Ein-/Ausschalten und Pfadwechsel wirken ohne Dienstneustart. Beim Serverstopp
+  wird der Pickup-Thread vor den Zustellkomponenten beendet und abgewartet.
+- Produzenten schreiben zunächst eine temporäre Datei und benennen sie erst
+  nach vollständigem Schließen atomar in `.eml` um. Das Dienstkonto benötigt
+  Schreibrechte im Pickup-Ordner.
+- `.work` beansprucht eine Datei ohne vorhandene Dateien zu überschreiben.
+  Erfolgreiche Imports werden `.send`, abgelehnte `.error`. Bestehende Archive
+  bleiben erhalten; bei Namenskollision wird eine GUID angehängt.
+- Vorhandene `.work` nach Absturz oder Archivierungsfehler werden absichtlich
+  nicht automatisch erneut versendet. Zustellqueue und Logs prüfen, bevor eine
+  Datei erneut als `.eml` eingereicht wird. Dateisystem und Datenbank bilden
+  keine gemeinsame Transaktion; exakt einmalige Zustellung ist nicht garantiert.
+- Dateischreibfehler führen nicht mehr zu einer erfolgreichen Queue-Eintragung.
+- Watchdog: Route-ID ist initialisiert, wird kopiert und bleibt 64 Bit breit.
+  Im alten Quellbaum ist dieses Feld ansonsten unbenutzt; es ist weder eine
+  vollständige Watchdog-Funktion noch eine persistierte Routing-Einstellung.
+
+## Datenbank und COM-Kompatibilität
+
+Die Namen `SmtpPickupDirEnable` und `SmtpPickupDirPath` bleiben bestehen.
+Fehlende Einstellungszeilen werden vor dem Laden der Konfiguration mit
+parametrisierten Abfragen angelegt. Vorhandene Werte bleiben erhalten;
+abweichende Groß-/Kleinschreibung alter SQL-Skripte wird normalisiert.
+Es gibt keine eigene Schema-Versionsnummer, die mit späteren Upstream-Migrationen
+kollidieren könnte. Upstream-DB-Upgrades bleiben weiterhin erforderlich.
+
+Die alten PCS-DISPIDs 109/110 kollidieren inzwischen mit Upstream-Funktionen.
+PCS verwendet deshalb 10001/10002 und hängt seine Methoden hinten an die aktuelle
+Settings-Schnittstelle an. Alte kompilierte PCS-COM-Clients müssen gegen die neue
+Typbibliothek neu gebaut werden. Der mitgelieferte Administrator wird passend
+neu gebaut. Skripte mit den Eigenschaftsnamen bleiben verwendbar.
+
+## Build und Prüfung
+
+Abhängigkeiten und Ausgaben liegen unter `out/`; keine Build-Schritte schreiben
+nach `C:\Dev\Projekte\HmailServer`. Der Build stoppt/registriert keinen Dienst.
+`pcs/Build.ps1` baut Server und Tools und paketiert sie mit Laufzeitbibliotheken.
+Die benötigten Versionen stammen aus dem aktuellen Upstream-Projekt; nach einem
+Update fehlende Versionen mit den Skripten in `libraries/` unter `out/libs` bauen.
+
+`python pcs/check-integration.py` prüft insbesondere COM-Nummern und die
+unveränderte Reihenfolge der Upstream-COM-Methoden. Neue NUnit-Tests stehen in
+`hmailserver/test/RegressionTests/SMTP/PcsPickup.cs`. Sie prüfen To/Cc-Zustellung,
+Umschalten, Quarantäne und Schutz vorhandener `.work`-Dateien. Sie dürfen nur in
+einer isolierten Testinstallation laufen: Die bestehende Regressionstestbasis
+löscht Serverkonten und verändert die Datenbank. Ein erfolgreicher Build allein
+ist noch keine Bestätigung dieser Laufzeittests.
+
+Das Release ist ein ZIP mit Binärdateien und kein installierendes Setup. Es
+registriert keinen Dienst. Das daneben liegende `-source.zip` enthält den
+zugehörigen Git-Quellstand. Für eine Installation müssen Datenbank, Dienstkonto,
+COM-Registrierung und die passende Visual-C++-Laufzeit eingerichtet sein.
+Der Build verlangt einen sauberen, committeten Stand, stempelt die Version aus
+`VERSION` temporär und stellt danach die ursprünglichen Quelldateien wieder her.
+`build-manifest.json` enthält Commit, Upstream-Stand, Bibliotheksversionen und
+SHA-256-Prüfsummen. Das Paket ist nicht digital signiert.

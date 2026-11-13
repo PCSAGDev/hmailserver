@@ -88,6 +88,19 @@ namespace HM
    void
    ClassTester::DoTests()
    {
+      // PCS Watchdog route IDs must survive initialization, 64-bit values and copies.
+      Message pcsMessage(false);
+      if (pcsMessage.GetRouteID() != 0)
+         throw std::logic_error("PCS route ID is not initialized");
+      const __int64 pcsRoute = 0x100000001LL;
+      pcsMessage.SetRouteID(pcsRoute);
+      Message pcsCopy(pcsMessage);
+      if (pcsMessage.GetRouteID() != pcsRoute || pcsCopy.GetRouteID() != pcsRoute)
+         throw std::logic_error("PCS route ID was truncated or not copied");
+      pcsMessage.Initialize(false);
+      if (pcsMessage.GetRouteID() != 0)
+         throw std::logic_error("PCS route ID was not reset");
+
       EventTester *pEventTester = new EventTester;
       pEventTester->Test();
       delete pEventTester;
