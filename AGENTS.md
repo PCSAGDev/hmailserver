@@ -239,3 +239,17 @@ The below scripts will automatically locate prerequisites. They must be run usin
   service without a UAC prompt. Re-run it if the service is ever deleted and recreated.
 * Use `build/build-tests.ps1` to build the regression test solution.
 * Run the regression tests with the NUnit console runner from the restored packages, for example `hmailserver\test\RegressionTests\packages\NUnit.ConsoleRunner.<version>\tools\nunit3-console.exe hmailserver\test\RegressionTests\bin\x64\Debug\RegressionTests.dll`. They need an installed and running hMailServer, since they drive it through its COM API.
+
+
+## PCS fork workspace rules
+
+- Work on `pcs/main`; merge `origin/master` using `pcs/Update-Upstream.ps1`.
+- `C:\Dev\Projekte\HmailServer` and everything below it is read-only. Never
+  build, modify, delete, register services from, or write generated files there.
+- Always override `hMailServerLibs` to this workspace's `out/libs` for builds;
+  the machine-wide environment variable points into the read-only legacy tree.
+- See `pcs/README.md` and `pcs/import-manifest.json` for the customization scope.
+- Use `pcs/Prepare-Dependencies.ps1` and `pcs/Build.ps1` for release artifacts.
+  These do not stop or register the installed hMailServer service.
+- Live regression tests require an isolated disposable server/database. Do not
+  run the destructive upstream setup against the existing installation.

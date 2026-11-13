@@ -73,7 +73,18 @@ try {
     )
     foreach ($runtime in $runtimeFiles) { Copy-Item (Join-Path $env:hMailServerLibs $runtime) $bin.FullName }
     Copy-Item 'hmailserver\installation\Extras\public_suffix_list.dat' $bin.FullName
-    Copy-Item 'hmailserver\source\DBScripts','hmailserver\source\Translations','hmailserver\source\Addons' $package -Recurse
+    . "$root\build\Get-VCRedistPath.ps1"
+    $redist = Get-VCRedistPath -Newest
+    if (!$redist) { throw 'Visual-C++-Laufzeit fehlt.' }
+    foreach ($dll in @('msvcp140.dll','vcruntime140.dll','vcruntime140_1.dll')) {
+        Copy-Item (Join-Path $redist $dll) $bin.FullName
+    }
+    Copy-Item 'hmailserver\source\DBScripts','hmailserver\source\Addons' $package -Recurse
+    Copy-Item 'hmailserver\source\Translations' "$package\Languages" -Recurse
+    Copy-Item 'hmailserver\source\Addons\Events' "$package\Events" -Recurse
+    Copy-Item 'hmailserver\source\WebAdmin' "$package\PHPWebAdmin" -Recurse
+    Copy-Item 'hmailserver\installation\Extras\dh2048.pem' $bin.FullName
+    Copy-Item 'hmailserver\installation\SQLCE' "$package\Prerequisites\SQLCE" -Recurse
     Copy-Item 'pcs\README.md' "$package\PCS-README.md"
     Copy-Item 'hmailserver\installation\License.rtf' $package
     Copy-Item 'hmailserver\licenses' $package -Recurse
@@ -83,7 +94,7 @@ try {
         [ordered]@{ file = $_.FullName.Substring($package.Length + 1); sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash }
     }
     $metadata = [ordered]@{
-        version = "$version.$BuildNumber"; configuration = $Configuration; architecture = 'x64'
+        targetWindows = 'Windows 10 or later (x64)'; version = "$version.$BuildNumber"; configuration = $Configuration; architecture = 'x64'
         commit = (git rev-parse HEAD); upstream = (git rev-parse origin/master)
         libraries = $versions; builtUtc = [DateTime]::UtcNow.ToString('o')
         validation = 'Server, tools and regression tests compiled; integration contract checked. Live tests require isolated installation.'
