@@ -253,3 +253,73 @@ The below scripts will automatically locate prerequisites. They must be run usin
   These do not stop or register the installed hMailServer service.
 - Live regression tests require an isolated disposable server/database. Do not
   run the destructive upstream setup against the existing installation.
+
+### Required PCS extensions in future hMailServer versions
+
+Preserve both extensions below whenever merging or porting a new upstream version.
+They are permanent requirements of this fork, including their UI, COM properties,
+persisted settings, server behavior and regression tests. Do not resolve merge
+conflicts by dropping PCS code or replacing whole modified files with upstream
+versions. Adapt the implementation to new upstream APIs while retaining these
+behaviors. Remove or change them only on an explicit user request.
+
+#### SMTP PickupDir
+
+- Preserve the SMTP Pickup Directory tab in the Administrator, including enable
+  and directory-path controls and their load/save behavior.
+- Preserve `Settings.SMTPPickupDirEnabled` and `Settings.SMTPPickupDirPath`
+  (IInterfaceSettings DISPIDs 10001 and 10002), and database settings
+  `SmtpPickupDirEnable` and `SmtpPickupDirPath`. Preserve existing values when
+  upgrading; initialize only missing settings and normalize legacy spelling.
+- Keep importing completed `.eml` files with From, To and Cc parsing;
+  `onlylocal.` files must remain limited to local recipients.
+- Preserve non-overwriting `.work` claims, `.send`/`.error` archives, and
+  collision-safe archive names. Never automatically requeue abandoned `.work`
+  files: reconcile the delivery queue first to avoid duplicate delivery.
+- Enable/disable and path changes must take effect without a service restart.
+  Join the pickup worker before shutting down its server dependencies. A failed
+  message-file write must not be reported as a successful queue insertion.
+- Main implementation: `hmailserver/source/Server/ExternalPickup/`, Configuration,
+  SMTPConfiguration, InterfaceSettings, and Administrator `ucProtocolSMTP`.
+  Preserve `hmailserver/test/RegressionTests/SMTP/PcsPickup.cs`.
+
+#### IMAP Log SEND FETCH
+
+- Preserve the checkbox labelled exactly `Log SEND FETCH` under Settings > Logging,
+  immediately to the right of IMAP. Default is false; persist its value and keep
+  the UI load/save and enabled-state behavior.
+- Preserve `Settings.Logging.LogSendFetch` (IInterfaceLogging DISPID 10001) and
+  its current logging-mask bit 512. Check for upstream bit/DISPID collisions;
+  if a migration becomes necessary, preserve saved values and document client
+  compatibility. DISPIDs are scoped to their respective COM interfaces.
+- When false, suppress sent data responses and continuation fragments produced
+  by FETCH and UID FETCH, even with Debug enabled or LogLevel > 2. Continue to log
+  received commands and tagged OK/NO/BAD completions when IMAP logging is enabled.
+- When true, log these FETCH response lines even without Debug. Preserve the
+  existing treatment of message literals and unsolicited STORE/IDLE updates.
+  Logging must never alter the bytes delivered to the IMAP client.
+- Classify FETCH response fragments at their producer, before asynchronous writes
+  are queued. Do not infer a connection's FETCH state by scanning interleaved log
+  lines; command completion and error paths must never leave suppression active.
+- Main implementation: `IMAPSentLogPolicy.h`, `IMAPConnection`, `IMAPFetch`, Logger,
+  Configuration, InterfaceLogging, the IDL and Administrator `ucLogging`.
+  Preserve `pcs/tests/imap-sent-log-policy.cpp` and the LogSendFetch cases in
+  `hmailserver/test/RegressionTests/IMAP/Fetch.cs`.
+
+#### Required checks after upstream updates
+
+- Review upstream changes affecting either extension, even after a conflict-free
+  merge. Keep the PCS Watchdog route-ID initialization, copying and 64-bit width
+  from the original import as well.
+- Run `python pcs/check-integration.py` to check upstream COM method order,
+  extension DISPIDs and PickupDir SQL initialization. Extend the checks if the
+  upstream interface or persistence model changes.
+- Run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+  pcs/tests/Test-IMAPLogging.ps1` for the native log-filter regression tests.
+- Build the server, Administrator and regression tests together using the PCS
+  build workflow, so all binaries use the same generated COM type library.
+- Run live PickupDir and FETCH logging tests only in an isolated disposable test
+  installation. State explicitly when they were compiled but not executed.
+- Keep `pcs/README.md` current with migrations or behavioral changes and retain
+  `pcs/import-manifest.json` as the historical source record. The original legacy
+  directory remains read-only throughout all updates.
