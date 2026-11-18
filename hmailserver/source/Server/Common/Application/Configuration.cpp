@@ -331,6 +331,26 @@ namespace HM
    }
 
    bool
+   Configuration::GetLogIMAPSendFetch() const
+   {
+      return (GetSettings()->GetLong(PROPERTY_LOGGING)& Logger::LSIMAPSendFetch) ? true : false;
+   }
+
+   void
+   Configuration::SetLogIMAPSendFetch(bool newVal)
+   {
+      int iLogging = GetSettings()->GetLong(PROPERTY_LOGGING);
+
+      if (newVal)
+         iLogging = iLogging | Logger::LSIMAPSendFetch;
+      else
+         iLogging = iLogging & ~Logger::LSIMAPSendFetch;
+
+      // Save setting
+      GetSettings()->SetLong(PROPERTY_LOGGING, iLogging);
+   }
+
+   bool
    Configuration::GetLogTCPIP() const
    {
       return (GetSettings()->GetLong(PROPERTY_LOGGING)& Logger::LSTCPIP) ? true : false;

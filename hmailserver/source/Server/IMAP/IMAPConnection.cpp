@@ -5,6 +5,7 @@
 
 // Application data
 #include "IMAPConnection.h"
+#include "IMAPSentLogPolicy.h"
 #include "IMAPResult.h"
 #include "IMAPConfiguration.h"
 #include "IMAPFolderContainer.h"
@@ -482,20 +483,15 @@ namespace HM
    }
 
    void
-   IMAPConnection::SendAsciiData(const AnsiString & sData)
+   IMAPConnection::SendAsciiData(const AnsiString & sData, bool fetchResponse)
    {
       AnsiString log_data;
 
       if (Logger::Instance()->GetLogIMAP())
       {
-         // Let's tame these logs a bit. Disables IMAP SENT
-         // logging unless debug logging enabled or LogLevel > 2
-         // for lines with FETCH, STATUS or short )-only lines < 5
-         String sDataTmp = sData;
-         int iDataLenTmp = sDataTmp.GetLength();
          log_level_ = IniFileSettings::Instance()->GetLogLevel();
-
-         if ((Logger::Instance()->GetLogDebug()) || (log_level_ > 2) || (!(sDataTmp.Find(_T("FETCH")) > 0) && !(sDataTmp.Find(_T("STATUS")) > 0) && iDataLenTmp >= 5))
+         if (ShouldLogIMAPSentData(std::string(sData.c_str()), fetchResponse,
+               Logger::Instance()->GetLogIMAPSendFetch(), Logger::Instance()->GetLogDebug(), log_level_))
          {
             String sLogData = _T("SENT: ") + sData;
             sLogData.TrimRight(_T("\r\n"));

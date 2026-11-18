@@ -71,6 +71,8 @@ namespace HM
 
       void SetLogIMAPConversations(bool newVal);
       bool GetLogIMAPConversations() const;
+      bool GetLogIMAPSendFetch() const;
+      void SetLogIMAPSendFetch(bool newVal);
 
       void SetLogTCPIP(bool newVal);
       bool GetLogTCPIP() const;

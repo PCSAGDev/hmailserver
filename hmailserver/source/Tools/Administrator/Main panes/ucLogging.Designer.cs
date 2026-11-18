@@ -36,6 +36,7 @@ namespace hMailServer.Administrator
             this.checkLogDebug = new hMailServer.Administrator.Controls.ucCheckbox();
             this.checkLogTCPIP = new hMailServer.Administrator.Controls.ucCheckbox();
             this.checkLogIMAP = new hMailServer.Administrator.Controls.ucCheckbox();
+            this.checkLogSendFetch = new hMailServer.Administrator.Controls.ucCheckbox();
             this.checkLogPOP3 = new hMailServer.Administrator.Controls.ucCheckbox();
             this.checkLogSMTP = new hMailServer.Administrator.Controls.ucCheckbox();
             this.chkLogApplication = new hMailServer.Administrator.Controls.ucCheckbox();
@@ -122,7 +123,18 @@ namespace hMailServer.Administrator
             this.checkLogIMAP.TabIndex = 34;
             this.checkLogIMAP.Text = "IMAP";
             this.checkLogIMAP.UseVisualStyleBackColor = true;
-            // 
+            this.checkLogIMAP.CheckedChanged += new System.EventHandler(this.checkEnableLogging_CheckedChanged);
+            //
+            // checkLogSendFetch
+            //
+            this.checkLogSendFetch.AutoSize = true;
+            this.checkLogSendFetch.Location = new System.Drawing.Point(135, 136);
+            this.checkLogSendFetch.Name = "checkLogSendFetch";
+            this.checkLogSendFetch.Size = new System.Drawing.Size(125, 17);
+            this.checkLogSendFetch.TabIndex = 39;
+            this.checkLogSendFetch.Text = "Log SEND FETCH";
+            this.checkLogSendFetch.UseVisualStyleBackColor = true;
+            //
             // checkLogPOP3
             // 
             this.checkLogPOP3.AutoSize = true;
@@ -175,6 +187,7 @@ namespace hMailServer.Administrator
             this.Controls.Add(this.checkLogDebug);
             this.Controls.Add(this.checkLogTCPIP);
             this.Controls.Add(this.checkLogIMAP);
+            this.Controls.Add(this.checkLogSendFetch);
             this.Controls.Add(this.checkLogPOP3);
             this.Controls.Add(this.checkLogSMTP);
             this.Controls.Add(this.chkLogApplication);
@@ -195,6 +208,7 @@ namespace hMailServer.Administrator
        private hMailServer.Administrator.Controls.ucCheckbox checkLogSMTP;
        private hMailServer.Administrator.Controls.ucCheckbox checkLogPOP3;
        private hMailServer.Administrator.Controls.ucCheckbox checkLogIMAP;
+       private hMailServer.Administrator.Controls.ucCheckbox checkLogSendFetch;
        private hMailServer.Administrator.Controls.ucCheckbox checkLogTCPIP;
        private hMailServer.Administrator.Controls.ucCheckbox checkLogDebug;
        private hMailServer.Administrator.Controls.ucCheckbox checkLogAWStats;

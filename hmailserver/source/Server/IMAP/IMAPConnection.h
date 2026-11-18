@@ -85,7 +85,7 @@ namespace HM
 
       void ParseData(const AnsiString &Request);
       void ParseData(std::shared_ptr<ByteBuffer> pByteBuffer);
-      void SendAsciiData(const AnsiString & sData);
+      void SendAsciiData(const AnsiString & sData, bool fetchResponse = false);
       
       std::shared_ptr<const Account> GetAccount() { return account_; }
       

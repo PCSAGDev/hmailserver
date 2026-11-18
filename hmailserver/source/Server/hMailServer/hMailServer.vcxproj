@@ -681,6 +681,7 @@ EXIT 0
     <Midl Include="hMailServer.idl" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="..\IMAP\IMAPSentLogPolicy.h" />
     <ClInclude Include="..\Common\PortableCore.h" />
     <ClInclude Include="..\Common\AntiSpam\AntiSpamConfiguration.h" />
     <ClInclude Include="..\Common\AntiSpam\SenderAuthentication.h" />

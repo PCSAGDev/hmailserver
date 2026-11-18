@@ -1212,6 +1212,9 @@ interface IInterfaceLogging : IDispatch
    [propput, id(22), helpstring("Keep log file open between writes.")] HRESULT KeepFilesOpen([in] VARIANT_BOOL newVal);
 
    [propget, id(23), helpstring("Returns true if live logging is enabled. False otherwise.")] HRESULT LiveLoggingEnabled([out, retval] VARIANT_BOOL *pVal);
+
+   [propget, id(10001), helpstring("Log sent FETCH data responses, independently of debug logging.")] HRESULT LogSendFetch([out, retval] VARIANT_BOOL *pVal);
+   [propput, id(10001), helpstring("Log sent FETCH data responses, independently of debug logging.")] HRESULT LogSendFetch([in] VARIANT_BOOL newVal);
 };
 
 [

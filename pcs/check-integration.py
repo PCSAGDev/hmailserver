@@ -22,6 +22,17 @@ def main():
         assert ids.setdefault(number, name) == name, f'COM DISPID collision: {number}'
     assert ids[10001] == 'SMTPPickupDirEnabled'
     assert ids[10002] == 'SMTPPickupDirPath'
+    def logging_methods(text):
+        body = text.split('interface IInterfaceLogging : IDispatch', 1)[1].split('};', 1)[0]
+        return re.findall(r'\[([^\]\n]+)\]\s*HRESULT\s+(\w+)\s*\(', body)
+    current_logging = logging_methods((ROOT / path).read_text())
+    upstream_logging = logging_methods(subprocess.check_output(['git', 'show', 'origin/master:' + path], cwd=ROOT, text=True))
+    assert current_logging[:len(upstream_logging)] == upstream_logging, 'Upstream logging COM layout changed'
+    logging_ids = {}
+    for attrs, name in current_logging:
+        number = int(re.search(r'\bid\((\d+)\)', attrs).group(1))
+        assert logging_ids.setdefault(number, name) == name, f'Logging DISPID collision: {number}'
+    assert logging_ids[10001] == 'LogSendFetch'
     for provider in ['MYSQL', 'MSSQL', 'PGSQL']:
         raw = (ROOT / f'hmailserver/source/DBScripts/CreateTables{provider}.sql').read_bytes().decode('utf-8-sig')
         separator = ';\r\n\r\n' if provider == 'PGSQL' else '\r\n\r\n'

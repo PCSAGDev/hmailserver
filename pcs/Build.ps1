@@ -38,6 +38,8 @@ try {
     }
     python pcs/check-integration.py
     if ($LASTEXITCODE) { throw 'PCS-Pruefung fehlgeschlagen.' }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\tests\Test-IMAPLogging.ps1"
+    if ($LASTEXITCODE) { throw 'IMAP logging regression tests failed.' }
     $version = (Get-Content VERSION -Raw).Trim()
     $files = @('hmailserver/source/Server/Common/Application/Version.h',
         'hmailserver/installation/section_setup_64.iss', 'hmailserver/source/WebAdmin/include_versioncheck.php')

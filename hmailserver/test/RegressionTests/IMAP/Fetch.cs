@@ -15,6 +15,53 @@ namespace RegressionTests.IMAP
    [TestFixture]
    public class Fetch : TestFixtureBase
    {
+      [TestCase(false, false, "FETCH")]
+      [TestCase(false, true, "FETCH")]
+      [TestCase(true, false, "FETCH")]
+      [TestCase(true, true, "FETCH")]
+      [TestCase(false, true, "UID FETCH")]
+      [TestCase(true, false, "UID FETCH")]
+      public void LogSendFetchControlsDataButPreservesCommandsAndCompletions(bool enabled, bool debug, string command)
+      {
+         var logging = _settings.Logging;
+         bool previousFetch = logging.LogSendFetch;
+         bool previousDebug = logging.LogDebug;
+         var simulator = new ImapClientSimulator();
+         try
+         {
+            logging.LogSendFetch = enabled;
+            logging.LogDebug = debug;
+            Assert.AreEqual(enabled, _application.Settings.Logging.LogSendFetch);
+            var account = SingletonProvider<TestSetup>.Instance.AddAccount(_domain, "fetch-log@example.test", "test");
+            Assert.IsTrue(simulator.ConnectAndLogon(account.Address, "test"));
+            Assert.That(simulator.Append("INBOX", "Subject: Log filter\r\n\r\nfetch-body-marker\r\n"), Does.Contain("A40 OK"));
+            Assert.IsTrue(simulator.SelectFolder("INBOX"));
+            LogHandler.DeleteCurrentDefaultLog();
+
+            string response = simulator.SendSingleCommand("PCS01 " + command + " 1 (UID BODY.PEEK[])");
+            Assert.That(response, Does.Contain("fetch-body-marker"), "Logging must not change the wire response");
+            Assert.That(response, Does.Contain("PCS01 OK"));
+            string error = simulator.SendSingleCommand("PCS02 " + command + " 1 (INVALID-FETCH-ITEM)");
+            Assert.That(error, Does.Match(@"PCS02 (BAD|NO) "));
+            Assert.That(simulator.SendSingleCommand("PCS03 NOOP"), Does.Contain("PCS03 OK"));
+            Assert.IsTrue(System.Threading.SpinWait.SpinUntil(
+               () => LogHandler.ReadCurrentDefaultLog().Contains("SENT: PCS03 OK"), 5000));
+            string log = LogHandler.ReadCurrentDefaultLog();
+            Assert.That(log, Does.Contain("RECEIVED: PCS01 " + command));
+            Assert.That(log, Does.Contain("SENT: PCS01 OK"));
+            Assert.That(log, Does.Match(@"SENT: PCS02 (BAD|NO) "));
+            Assert.AreEqual(enabled, Regex.IsMatch(log, @"SENT: \* \d+ FETCH \("));
+            if (!enabled)
+               Assert.That(log, Does.Not.Contain("SENT: )"), "Literal continuation must also be suppressed");
+         }
+         finally
+         {
+            simulator.Disconnect();
+            logging.LogSendFetch = previousFetch;
+            logging.LogDebug = previousDebug;
+         }
+      }
+
       [Test]
       [Description("Issue 218, IMAP: Problem with file name containing non-latin chars")]
       public void TestBodyStructureWithNonLatinCharacter()

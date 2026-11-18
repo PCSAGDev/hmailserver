@@ -94,3 +94,19 @@ Das ZIP enthält die aktuelle Visual-C++-Laufzeit für Windows 10 oder neuer (x6
 Die mitgelieferte SQLCE-MSI liegt unter `Prerequisites/SQLCE` für Installationen
 mit interner Datenbank. Ältere Windows-Versionen benötigen den regulären
 Upstream-Installer mit dessen passender Laufzeitauswahl.
+
+## Log SEND FETCH
+
+Unter Settings > Logging steht rechts neben IMAP die Checkbox `Log SEND FETCH`.
+Sie ist standardmaessig aus und wird im vorhandenen Logging-Bitfeld (Bit 512)
+gespeichert; ein Datenbankschema-Upgrade ist nicht erforderlich.
+Bei deaktivierter Checkbox werden Datenantworten auf FETCH und UID FETCH samt
+Fortsetzungszeilen auch bei Debug/LogLevel > 2 nicht protokolliert. RECEIVED und
+getaggte OK/NO/BAD-Abschluesse bleiben sichtbar. Bei aktivierter Checkbox werden
+die FETCH-Antwortzeilen auch ohne Debug protokolliert. Nachrichten-Literale
+bleiben wie bisher ungeprotokolliert; die IMAP-Netzwerkantwort bleibt gleich.
+Unaufgeforderte FETCH-Updates durch STORE/IDLE behalten die bisherige Logregel.
+Die neue COM-Eigenschaft heisst `Settings.Logging.LogSendFetch` (DISPID 10001).
+Native Policytests: `powershell.exe -NoProfile -File pcs/tests/Test-IMAPLogging.ps1`.
+Ende-zu-Ende-Faelle stehen in `RegressionTests/IMAP/Fetch.cs` und benoetigen eine
+isolierte Testinstallation.

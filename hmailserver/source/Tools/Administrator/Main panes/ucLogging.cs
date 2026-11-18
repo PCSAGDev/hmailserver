@@ -14,6 +14,7 @@ namespace hMailServer.Administrator
         public ucLogging()
         {
             InitializeComponent();
+            checkLogSendFetch.Text = Strings.Localize("Log SEND FETCH");
 
             DirtyChecker.SubscribeToChange(this, OnContentChanged);
 
@@ -53,6 +54,7 @@ namespace hMailServer.Administrator
             checkLogSMTP.Checked = logging.LogSMTP;
             checkLogPOP3.Checked = logging.LogPOP3;
             checkLogIMAP.Checked = logging.LogIMAP;
+            checkLogSendFetch.Checked = logging.LogSendFetch;
             checkLogTCPIP.Checked = logging.LogTCPIP;
             checkLogDebug.Checked = logging.LogDebug;
             checkLogAWStats.Checked = logging.AWStatsEnabled;
@@ -70,6 +72,7 @@ namespace hMailServer.Administrator
             checkLogSMTP.Enabled = checkEnableLogging.Checked;
             checkLogPOP3.Enabled = checkEnableLogging.Checked;
             checkLogIMAP.Enabled = checkEnableLogging.Checked;
+            checkLogSendFetch.Enabled = checkEnableLogging.Checked && checkLogIMAP.Checked;
             checkLogTCPIP.Enabled = checkEnableLogging.Checked;
             checkLogDebug.Enabled = checkEnableLogging.Checked;
             checkLogAWStats.Enabled = checkEnableLogging.Checked;
@@ -86,6 +89,7 @@ namespace hMailServer.Administrator
             logging.LogSMTP = checkLogSMTP.Checked;
             logging.LogPOP3 = checkLogPOP3.Checked;
             logging.LogIMAP = checkLogIMAP.Checked;
+            logging.LogSendFetch = checkLogSendFetch.Checked;
             logging.LogTCPIP = checkLogTCPIP.Checked;
             logging.LogDebug = checkLogDebug.Checked;
             logging.AWStatsEnabled = checkLogAWStats.Checked;

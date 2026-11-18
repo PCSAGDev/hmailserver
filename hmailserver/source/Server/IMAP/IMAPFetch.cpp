@@ -1165,7 +1165,7 @@ namespace HM
    void
    IMAPFetch::SendAndReset_(std::shared_ptr<IMAPConnection> pConnection, String &sOutput)
    {
-      pConnection->SendAsciiData(sOutput);
+      pConnection->SendAsciiData(sOutput, true);
       sOutput = "";
    }
 

@@ -671,4 +671,39 @@ STDMETHODIMP InterfaceLogging::get_CurrentDefaultLog(BSTR *pVal)
    }
 }
 
+STDMETHODIMP
+InterfaceLogging::get_LogSendFetch(VARIANT_BOOL *pVal)
+{
+   try
+   {
+      if (!config_)
+         return GetAccessDenied();
+
+      *pVal = config_->GetLogIMAPSendFetch() ? VARIANT_TRUE : VARIANT_FALSE;
+
+      return S_OK;
+   }
+   catch (...)
+   {
+      return COMError::GenerateGenericMessage();
+   }
+}
+
+STDMETHODIMP
+InterfaceLogging::put_LogSendFetch(VARIANT_BOOL newVal)
+{
+   try
+   {
+      if (!config_)
+         return GetAccessDenied();
+
+      config_->SetLogIMAPSendFetch(newVal == VARIANT_TRUE);
+
+      return S_OK;
+   }
+   catch (...)
+   {
+      return COMError::GenerateGenericMessage();
+   }
+}
 
