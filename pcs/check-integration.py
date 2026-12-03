@@ -69,6 +69,12 @@ def main():
     persistence = (server / 'Common/Persistence/PersistentIMAPMetadata.cpp').read_text()
     assert 'TryExecute(Prepare(q)' in persistence and 'TryOpen(conn,Prepare(q)' in persistence
     assert 'conn->Execute(q' not in persistence, 'Transaction must not reconnect/retry individual statements'
+    backup = (server / 'Common/Application/BackupExecuter.cpp').read_text()
+    assert 'PersistentIMAPMetadata::XMLStore(pBackupNode, backup_mode_)' in backup
+    assert backup.index('PersistentIMAPMetadata::XMLValidate') < backup.index('pDomains->DeleteAll()')
+    assert backup.index('PersistentIMAPMetadata::XMLLoad') > backup.index('Configuration::Instance()->XMLLoad')
+    for token in ['PCSMetadata', 'ValueHex', 'MetadataIdentity', 'options &= savedOptions', 'objects.Resolve']:
+        assert token in persistence, f'METADATA XML contract missing: {token}'
     session = (server / 'IMAP/IMAPMetadataSession.cpp').read_text()
     assert 'GetLogIMAPMetadataValues()' in session and 'loggedEntries++ >= 8' in session
     web = ROOT / 'hmailserver/source/WebAdmin'

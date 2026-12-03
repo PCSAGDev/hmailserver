@@ -15,6 +15,8 @@
 #include "../Common/Util/ServiceManager.h"
 #include "../Common/Util/ClassTester.h"
 #include "../Common/Util/SystemInformation.h"
+#include "../Common/Application/BackupExecuter.h"
+#include "../Common/Application/Backup.h"
 
 // #define VLD_START_DISABLED
 // #include "C:\Temp\vld-10\vldapi.h"
@@ -316,6 +318,29 @@ extern "C" int WINAPI _tWinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstan
              rows->GetLongValue("portnumber") != 11430 || rows->GetInt64Value("portaddress1") != 2130706433) return 6;
          rows->MoveNext(); if (!rows->IsEOF()) return 7;
          rows.reset();
+         // Explicit, local-only backup integration test action, before starting listeners.
+         String ini=IniFileSettings::Instance()->GetInitializationFile();
+         wchar_t action[32]={};
+         GetPrivateProfileString(L"PCSTest",L"BackupAction",L"",action,32,ini);
+         if(action[0]) {
+            String directory=IniFileSettings::Instance()->GetTempDirectory()+L"\\MetadataBackup";
+            int options=GetPrivateProfileInt(L"PCSTest",L"BackupOptions",7,ini) & 7;
+            BackupExecuter executer; bool ok=false;
+            if(String(action)==L"backup") {
+               auto config=Configuration::Instance();
+               config->SetBackupDestination(directory);
+               for(auto option:{HM::Backup::BOSettings,HM::Backup::BODomains,HM::Backup::BOMessages,HM::Backup::BOCompression})
+                  config->SetBackupOption(option,(options & option)!=0);
+               ok=executer.StartBackup(error);
+            } else if(String(action)==L"restore") {
+               auto backup=std::make_shared<HM::Backup>();
+               backup->SetBackupFile(directory+L"\\restore.7z"); backup->SetRestoreOptions(options);
+               ok=executer.StartRestore(backup,error,false);
+            }
+            FileUtilities::WriteToFile(directory+L"\\result.txt",ok ? String(L"OK") : error,true);
+            HM::Application::Instance()->ExitInstance();
+            return ok ? 0 : 9;
+         }
          if (!HM::Application::Instance()->StartServers()) return 8;
       } else InitializeApplication();
 

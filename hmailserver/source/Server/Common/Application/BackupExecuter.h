@@ -20,7 +20,7 @@ namespace HM
       ~BackupExecuter(void);
 
       bool StartBackup(String &errorMessage);
-      bool StartRestore(std::shared_ptr<Backup> pBackup, String &errorMessage);
+      bool StartRestore(std::shared_ptr<Backup> pBackup, String &errorMessage, bool reinitialize = true);
 
    private:
 

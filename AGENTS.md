@@ -359,7 +359,19 @@ behaviors. Remove or change them only on an explicit user request.
   The test mode must validate its local INI and database/port before starting;
   stop through its .ini.stop marker and verify persistence after restart.
 - The complete upstream NUnit suite still requires a separate disposable COM
-  installation. Native XML backups do not include hm_pcs_metadata yet; use a full
-  database backup for METADATA. Preserve and document this limitation until fixed.
+  installation. Preserve native XML/7z backup and restore of METADATA, including
+  binary/empty values and per-account private ownership. Store logical account
+  addresses and individual folder path components, never numeric IDs. Remap only
+  after domains/settings/folders have been restored. Validate the section before
+  destructive restore; replace selected metadata transactionally. An absent legacy
+  section is a no-op; an empty present section clears selected scopes.
+- Shared server metadata follows Settings; private server metadata follows Domains.
+  Mailbox metadata additionally requires Messages (upstream restores folders only
+  with Messages): personal folders follow Domains, public folders follow Settings.
+  Preserve unselected scopes and reject unresolved owner/folder references.
+- Run pcs/tests/Test-MetadataBackup.ps1 against its disposable SQLCE fixture.
+  Keep BackupRestore.MetadataSurvivesXmlBackupAndRestoreWithNewObjectIds in the
+  normal NUnit suite. /PCSIsolatedTest backup actions must stay restricted to the
+  validated local test INI/database, with no service registration or live migration.
 - Official upstream remains origin. PCS publication target is remote pcs,
   https://github.com/PCSAGDev/hmailserver.git, branch PCSAGMods. Never force-push.

@@ -134,8 +134,24 @@ Vor Installation Datenbank sichern und mit dem mitgelieferten DBUpdater von
 Datenbanktypen vor. Keine automatische produktive Migration im Build.
 Upstream-Schemaaenderungen stoppen den PCS-Updateablauf zur bewussten Abstimmung;
 eine spaetere Versionsnummer darf bestehende PCS-5714-Datenbanken nicht verwechseln.
-Die eingebaute XML-Sicherung enthaelt die neue Tabelle noch nicht: Fuer eine
-vollstaendige Sicherung/Wiederherstellung ist ein Datenbankbackup erforderlich.
+Die integrierte XML/7z-Sicherung enthaelt METADATA ab PCS 7 (Abschnitt
+PCSMetadata, Formatversion 1). Werte werden als Hextext verlustfrei gespeichert,
+auch leer, binaer und bis 64 KiB. Kontoadressen und einzelne Ordnerpfadteile
+ersetzen Datenbank-IDs; die Wiederherstellung ordnet sie den neuen IDs zu.
+Gemeinsame Serverwerte gehoeren zu "Settings", private Serverwerte zu "Domains".
+Ordnerwerte setzen zusaetzlich "Messages" voraus, da upstream nur damit Ordner
+wiederherstellt: private Postfaecher unter "Domains", oeffentliche unter "Settings".
+Fuer alle METADATA-Werte daher Settings, Domains und Messages auswaehlen.
+Die METADATA-Ersetzung betrifft nur ausgewaehlte Bereiche. Die normale
+upstream-Wiederherstellung kann jedoch Konten/Ordner samt METADATA loeschen,
+auch wenn Messages nicht ausgewaehlt ist. Ein vorhandener leerer Abschnitt
+leert die ausgewaehlten Bereiche; aeltere Sicherungen ohne Abschnitt spielen keine
+METADATA ein. Durch die normale Konten-/Ordnerloeschung beim Restore geloeschte
+Eintraege koennen aus alten Sicherungen natuerlich nicht wiederhergestellt werden.
+Ungueltige Abschnitte werden vor dem destruktiven Restore abgewiesen. Fehlende
+Konten-/Ordnerreferenzen fuehren zu einem Fehler statt einer falschen Zuordnung;
+die METADATA-Ersetzung selbst ist transaktional, der gesamte upstream-Restore nicht.
+Eine neue Datenbankmigration ist fuer die XML-Unterstuetzung nicht erforderlich.
 
 Settings > Logging bietet "Log METADATA values", standardmaessig aus. Debug allein
 schreibt keine Werte. Bei expliziter Aktivierung werden maximal acht Werte je
@@ -147,6 +163,11 @@ PHPWebAdmin bietet ausserdem SMTP Pickup Directory inklusive Pfad und Aktivierun
 
 Pruefungen: Test-IMAPMetadata.ps1 (native Protokoll-/Vorschautests),
 webadmin-pcs.php (mit PHP CLI), PcsMetadata.cs (NUnit-Integration).
+Test-MetadataBackup.ps1 prueft den echten XML/7z-Backup-/Restore-Ablauf in einer
+wegwerfbaren SQLCE-Instanz, einschliesslich neuer IDs, Teilwiederherstellung,
+Binaer-/Leer-/64-KiB-Werten, ungueltigem XML und alten Sicherungen. Der normale
+NUnit-Test BackupRestore.MetadataSurvivesXmlBackupAndRestoreWithNewObjectIds
+wird mitgebaut; Ausfuehrung nur in einer separaten COM-Testinstallation.
 Test-IsolatedMetadata.ps1 erstellt eine eigene SQLCE-Datenbank unter out und startet
 nur /PCSIsolatedTest auf 127.0.0.1:11430. Zweiter Lauf mit -LogValues prueft die
 Wertevorschauen. Die Instanz wird geordnet beendet und fuer Persistenztests neu

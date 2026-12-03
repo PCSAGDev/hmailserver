@@ -543,6 +543,49 @@ namespace RegressionTests.Infrastructure
          Pop3ClientSimulator.AssertMessageCount(account.Address, "test", 5);
       }
 
+      [Test]
+      public void MetadataSurvivesXmlBackupAndRestoreWithNewObjectIds()
+      {
+         var oldComment = _settings.IMAPMetadataServerComment;
+         var oldEnabled = _settings.IMAPMetadataEnabled;
+         try
+         {
+            _settings.IMAPMetadataEnabled = true;
+            _settings.IMAPMetadataServerComment = "XML <&> server comment";
+            var account = SingletonProvider<TestSetup>.Instance.AddAccount(_domain, "metadata-backup@example.test", "test");
+            var oldId = account.ID;
+            var client = new ImapClientSimulator();
+            try
+            {
+               Assert.IsTrue(client.ConnectAndLogon(account.Address, "test"));
+               Assert.That(client.SendSingleCommand("A SETMETADATA INBOX (/private/comment \"personal\" /shared/comment \"\")"), Does.Contain("A OK"));
+               Assert.That(client.SendSingleCommand("B SETMETADATA \"\" (/private/comment \"private server\")"), Does.Contain("B OK"));
+            }
+            finally { client.Disconnect(); }
+
+            Assert.IsTrue(BackupEnvironment());
+            _settings.IMAPMetadataServerComment = "changed after backup";
+            RestoreEnvironment();
+            var restored = _application.Domains.get_ItemByName("example.test").Accounts.get_ItemByAddress("metadata-backup@example.test");
+            Assert.That(restored.ID, Is.Not.EqualTo(oldId));
+            Assert.That(_settings.IMAPMetadataServerComment, Is.EqualTo("XML <&> server comment"));
+            client = new ImapClientSimulator();
+            try
+            {
+               Assert.IsTrue(client.ConnectAndLogon(restored.Address, "test"));
+               Assert.That(client.SendSingleCommand("C GETMETADATA INBOX /private/comment"), Does.Contain("personal"));
+               Assert.That(client.SendSingleCommand("D GETMETADATA INBOX /shared/comment"), Does.Contain("{0}\r\n"));
+               Assert.That(client.SendSingleCommand("E GETMETADATA \"\" /private/comment"), Does.Contain("private server"));
+            }
+            finally { client.Disconnect(); }
+         }
+         finally
+         {
+            _settings.IMAPMetadataServerComment = oldComment;
+            _settings.IMAPMetadataEnabled = oldEnabled;
+         }
+      }
+
       private bool BackupEnvironment()
       {
          var oBackupSettings = _application.Settings.Backup;

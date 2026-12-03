@@ -17,6 +17,7 @@
 #include "../BO/DistributionLists.h"
 
 #include "../Persistence/PersistentMessage.h"
+#include "../Persistence/PersistentIMAPMetadata.h"
 #include "../Util/Compression.h"
 #include "../Util/ServiceManager.h"
 
@@ -154,6 +155,12 @@ namespace HM
       }
 
 
+      if (!PersistentIMAPMetadata::XMLStore(pBackupNode, backup_mode_))
+      {
+         errorMessage = "Could not back up IMAP METADATA.";
+         return false;
+      }
+
       Logger::Instance()->LogBackup(_T("Writing XML file..."));
       String sXMLData = oDoc.GetXML();
       if (!FileUtilities::WriteToFile(sXMLFile, sXMLData, true))
@@ -225,7 +232,7 @@ namespace HM
    }
 
    bool
-   BackupExecuter::StartRestore(std::shared_ptr<Backup> pBackup, String &errorMessage)
+   BackupExecuter::StartRestore(std::shared_ptr<Backup> pBackup, String &errorMessage, bool reinitialize)
    {
       bool bMessagesDBOnly = IniFileSettings::Instance()->GetBackupMessagesDBOnly();
 
@@ -263,6 +270,13 @@ namespace HM
       {
          String sErrorMessage = "The supplied XML file is not a valid hMailServer backup file";
          errorMessage = sErrorMessage;
+         return false;
+      }
+
+      // Validate before the existing restore starts deleting domains or folders.
+      if (!PersistentIMAPMetadata::XMLValidate(pBackupNode))
+      {
+         errorMessage = "Invalid IMAP METADATA backup section.";
          return false;
       }
 
@@ -319,6 +333,12 @@ namespace HM
       }
 
 
+      if (!PersistentIMAPMetadata::XMLLoad(pBackupNode, iRestoreOptions))
+      {
+         errorMessage = "Could not restore IMAP METADATA (storage error or missing account/folder).";
+         return false;
+      }
+
       // Reinitialize server since everything may have changed.
       // We can't run Application::ReInitialize here, since this
       // thread is owned by the backup manager, which is owned
@@ -326,7 +346,8 @@ namespace HM
       // upon reinitialization.
       Logger::Instance()->LogBackup("Reinitializing server (async)...");
 
-      Reinitializator::Instance()->ReInitialize();
+      if (reinitialize)
+         Reinitializator::Instance()->ReInitialize();
 
       return true;
    }
