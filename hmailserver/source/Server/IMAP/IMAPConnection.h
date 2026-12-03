@@ -164,6 +164,10 @@ namespace HM
       std::set<__int64> recent_messages_;
 
       bool InternalParseData(const AnsiString &Request);
+      bool HandleMetadataLine_(const AnsiString &line);
+      void ExecuteMetadata_();
+      std::string metadata_wire_;
+      bool metadata_active_ = false;
       void SendBanner_();
       void SetAccount_(std::shared_ptr<const Account> account) { account_ = account; }
 

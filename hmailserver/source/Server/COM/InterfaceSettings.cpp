@@ -3108,3 +3108,81 @@ STDMETHODIMP InterfaceSettings::put_SMTPPickupDirPath(BSTR newVal)
    }
 }
 //Note: PCS AG SmtpPickup Directory Changining End
+
+// PCS METADATA server configuration, restricted to server administrators.
+#include "../Common/Persistence/PersistentIMAPMetadata.h"
+namespace {
+std::string MetadataUtf8(BSTR value) {
+   int len=SysStringLen(value);
+   int bytes=WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,value,len,nullptr,0,nullptr,nullptr);
+   if(len && !bytes) throw std::runtime_error("Invalid Unicode");
+   std::string result(bytes,0);
+   if(bytes) WideCharToMultiByte(CP_UTF8,WC_ERR_INVALID_CHARS,value,len,&result[0],bytes,nullptr,nullptr);
+   return result;
+}
+BSTR MetadataBstr(const std::string &value) {
+   int size=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,value.data(),static_cast<int>(value.size()),nullptr,0);
+   if(!value.empty() && !size) throw std::runtime_error("Server entry is not UTF-8 text");
+   BSTR result=SysAllocStringLen(nullptr,size);
+   if(!result) throw std::bad_alloc();
+   if(size) MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,value.data(),static_cast<int>(value.size()),result,size);
+   return result;
+}
+HRESULT ReadServerMetadata(const char *entry,BSTR *value) {
+   if(!value) return E_POINTER;
+   std::map<std::string,std::string> values;
+   if(!HM::PersistentIMAPMetadata::Read(0,0,values)) return COMError::GenerateError("Cannot read METADATA");
+   *value=MetadataBstr(values[entry]); return S_OK;
+}
+HRESULT WriteServerMetadata(const char *entry,BSTR value) {
+   std::string text=MetadataUtf8(value);
+   if(text.find(char(0))!=std::string::npos) return COMError::GenerateError("Server text must not contain NUL");
+   if(std::string(entry)=="/shared/admin" && !text.empty()) {
+      size_t colon=text.find(':');
+      if(colon==std::string::npos || colon==0 || text.find_first_of(" \r\n\t")!=std::string::npos)
+         return COMError::GenerateError("Administrator contact must be a URI, for example mailto:admin@example.com");
+   }
+   std::string error;
+   if(!HM::PersistentIMAPMetadata::Write(0,0,{{entry,text,text.empty()}},error)) return COMError::GenerateError(HM::String(error));
+   return S_OK;
+}
+}
+STDMETHODIMP InterfaceSettings::get_IMAPMetadataEnabled(VARIANT_BOOL *value) {
+   return COMError::Guard("get_IMAPMetadataEnabled",[&]() -> HRESULT {
+      if(!config_ || !authentication_->GetIsServerAdmin()) return GetAccessDenied();
+      if(!value) return E_POINTER;
+      *value=config_->GetIMAPConfiguration()->GetMetadataEnabled() ? VARIANT_TRUE : VARIANT_FALSE; return S_OK;
+   });
+}
+STDMETHODIMP InterfaceSettings::put_IMAPMetadataEnabled(VARIANT_BOOL value) {
+   return COMError::Guard("put_IMAPMetadataEnabled",[&]() -> HRESULT {
+      if(!config_ || !authentication_->GetIsServerAdmin()) return GetAccessDenied();
+      config_->GetIMAPConfiguration()->SetMetadataEnabled(value!=VARIANT_FALSE); return S_OK;
+   });
+}
+
+STDMETHODIMP InterfaceSettings::get_IMAPMetadataServerComment(BSTR *value) {
+   return COMError::Guard("get_IMAPMetadataServerComment",[&]() -> HRESULT {
+      if(!config_ || !authentication_->GetIsServerAdmin()) return GetAccessDenied();
+      return ReadServerMetadata("/shared/comment",value);
+   });
+}
+STDMETHODIMP InterfaceSettings::put_IMAPMetadataServerComment(BSTR value) {
+   return COMError::Guard("put_IMAPMetadataServerComment",[&]() -> HRESULT {
+      if(!config_ || !authentication_->GetIsServerAdmin()) return GetAccessDenied();
+      return WriteServerMetadata("/shared/comment",value);
+   });
+}
+
+STDMETHODIMP InterfaceSettings::get_IMAPMetadataServerAdmin(BSTR *value) {
+   return COMError::Guard("get_IMAPMetadataServerAdmin",[&]() -> HRESULT {
+      if(!config_ || !authentication_->GetIsServerAdmin()) return GetAccessDenied();
+      return ReadServerMetadata("/shared/admin",value);
+   });
+}
+STDMETHODIMP InterfaceSettings::put_IMAPMetadataServerAdmin(BSTR value) {
+   return COMError::Guard("put_IMAPMetadataServerAdmin",[&]() -> HRESULT {
+      if(!config_ || !authentication_->GetIsServerAdmin()) return GetAccessDenied();
+      return WriteServerMetadata("/shared/admin",value);
+   });
+}

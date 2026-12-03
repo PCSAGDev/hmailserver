@@ -606,6 +606,8 @@ EXIT 0
     <ClCompile Include="..\Imap\IMAPCommandUID.cpp" />
     <ClCompile Include="..\Imap\IMAPCommandUnsubscribe.cpp" />
     <ClCompile Include="..\Imap\IMAPConfiguration.cpp" />
+    <ClCompile Include="..\IMAP\IMAPMetadataSession.cpp" />
+    <ClCompile Include="..\Common\Persistence\PersistentIMAPMetadata.cpp" />
     <ClCompile Include="..\Imap\IMAPConnection.cpp" />
     <ClCompile Include="..\Imap\IMAPCopy.cpp" />
     <ClCompile Include="..\Imap\IMAPFetch.cpp" />
@@ -1142,6 +1144,8 @@ EXIT 0
     <ClInclude Include="..\Imap\IMAPCommandUID.h" />
     <ClInclude Include="..\Imap\IMAPCommandUnsubscribe.h" />
     <ClInclude Include="..\Imap\IMAPConfiguration.h" />
+    <ClInclude Include="..\IMAP\IMAPMetadata.h" />
+    <ClInclude Include="..\Common\Persistence\PersistentIMAPMetadata.h" />
     <ClInclude Include="..\Imap\IMAPConnection.h" />
     <ClInclude Include="..\Imap\IMAPCopy.h" />
     <ClInclude Include="..\Imap\IMAPFetch.h" />

@@ -17,6 +17,8 @@ namespace HM
 	   virtual ~IMAPConfiguration();
 
       bool Load();
+      bool GetMetadataEnabled() const;
+      void SetMetadataEnabled(bool value);
 
       String GetWelcomeMessage() const;
       void SetWelcomeMessage(const String &sMessage);

@@ -478,9 +478,8 @@ namespace HM
          {
             const String &value = parameter.GetStringValue();
 
-            VARIANT stringType;
-            stringType.vt = VT_BSTR;
-            stringType.bstrVal  = _bstr_t(value);
+            // Own the BSTR until ADO has copied it; a temporary _bstr_t leaves a dangling pointer.
+            _variant_t stringType(value.c_str());
 
             int length = 0;
 
@@ -490,7 +489,7 @@ namespace HM
                length = value.GetLength();   
 
             if (!value.IsEmpty())
-               adoCommand->Parameters->Append(adoCommand->CreateParameter(_bstr_t(), adVarWChar, adParamInput, length, stringType));
+               adoCommand->Parameters->Append(adoCommand->CreateParameter(_bstr_t(), length > 4000 ? adLongVarWChar : adVarWChar, adParamInput, length, stringType));
             else
                adoCommand->Parameters->Append(adoCommand->CreateParameter(_bstr_t(), adVarWChar, adParamInput, 1, stringType));
          }

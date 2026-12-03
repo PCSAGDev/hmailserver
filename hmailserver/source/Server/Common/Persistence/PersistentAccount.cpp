@@ -2,6 +2,7 @@
 // http://www.hmailserver.com
 
 #include "stdafx.h"
+#include "PersistentIMAPMetadata.h"
 
 
 #include "../Cache/Cache.h"
@@ -80,10 +81,7 @@ namespace HM
 
       PersistentACLPermission::DeleteOwnedByAccount(iID);
 
-      SQLCommand deleteCommand("delete from hm_accounts where accountid = @ACCOUNTID");
-      deleteCommand.AddParameter("@ACCOUNTID", iID);
-
-      bool bRet = Application::Instance()->GetDBManager()->Execute(deleteCommand);
+      bool bRet = PersistentIMAPMetadata::DeleteAccount(iID);
 
       // Delete folder from data directory
       String sDomainName = StringParser::ExtractDomain(pAccount->GetAddress());

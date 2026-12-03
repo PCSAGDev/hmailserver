@@ -758,6 +758,13 @@ interface IInterfaceSettings : IDispatch{
 
    [propget, id(10002), helpstring("SMTP Pickup Dir Path")] HRESULT SMTPPickupDirPath([out, retval] BSTR* pVal);
    [propput, id(10002), helpstring("SMTP Pickup Dir Path")] HRESULT SMTPPickupDirPath([in] BSTR newVal);
+   [propget, id(10003), helpstring("PCS METADATA configuration")] HRESULT IMAPMetadataEnabled([out, retval] VARIANT_BOOL* pVal);
+   [propput, id(10003), helpstring("PCS METADATA configuration")] HRESULT IMAPMetadataEnabled([in] VARIANT_BOOL newVal);
+   [propget, id(10004), helpstring("PCS METADATA configuration")] HRESULT IMAPMetadataServerComment([out, retval] BSTR* pVal);
+   [propput, id(10004), helpstring("PCS METADATA configuration")] HRESULT IMAPMetadataServerComment([in] BSTR newVal);
+   [propget, id(10005), helpstring("PCS METADATA configuration")] HRESULT IMAPMetadataServerAdmin([out, retval] BSTR* pVal);
+   [propput, id(10005), helpstring("PCS METADATA configuration")] HRESULT IMAPMetadataServerAdmin([in] BSTR newVal);
+
 
    //Note: PCS AG SmtpPickup Directory Changining End
 
@@ -1215,6 +1222,8 @@ interface IInterfaceLogging : IDispatch
 
    [propget, id(10001), helpstring("Log sent FETCH data responses, independently of debug logging.")] HRESULT LogSendFetch([out, retval] VARIANT_BOOL *pVal);
    [propput, id(10001), helpstring("Log sent FETCH data responses, independently of debug logging.")] HRESULT LogSendFetch([in] VARIANT_BOOL newVal);
+   [propget, id(10002), helpstring("Log bounded METADATA value previews")] HRESULT LogMetadataValues([out, retval] VARIANT_BOOL *pVal);
+   [propput, id(10002), helpstring("Log bounded METADATA value previews")] HRESULT LogMetadataValues([in] VARIANT_BOOL newVal);
 };
 
 [

@@ -10,6 +10,8 @@ try {
     git fetch origin
     if ($LASTEXITCODE -ne 0) { throw 'Upstream konnte nicht geladen werden.' }
     $target = git rev-parse origin/master
+    python pcs/check-metadata-upstream.py
+    if ($LASTEXITCODE -ne 0) { throw "PCS METADATA: upstream schema needs an explicit migration before merge." }
     git merge --no-edit origin/master
     if ($LASTEXITCODE -ne 0) {
         throw 'Merge-Konflikte: git status pruefen, Konflikte aufloesen, git add und git commit. Alternativ git merge --abort. Keine Konfliktseite automatisch uebernehmen.'

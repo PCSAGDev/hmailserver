@@ -14,6 +14,10 @@ namespace hMailServer.Administrator
         public ucLogging()
         {
             InitializeComponent();
+            checkLogMetadataValues.Text = Strings.Localize("Log METADATA values");
+            checkLogMetadataValues.AutoSize = true;
+            checkLogMetadataValues.Location = new System.Drawing.Point(280, 136);
+            Controls.Add(checkLogMetadataValues);
             checkLogSendFetch.Text = Strings.Localize("Log SEND FETCH");
 
             DirtyChecker.SubscribeToChange(this, OnContentChanged);
@@ -36,6 +40,8 @@ namespace hMailServer.Administrator
             OnContentChanged();
         }
 
+        private readonly Controls.ucCheckbox checkLogMetadataValues = new Controls.ucCheckbox();
+
         public bool Dirty
         {
             get
@@ -55,6 +61,7 @@ namespace hMailServer.Administrator
             checkLogPOP3.Checked = logging.LogPOP3;
             checkLogIMAP.Checked = logging.LogIMAP;
             checkLogSendFetch.Checked = logging.LogSendFetch;
+            checkLogMetadataValues.Checked = logging.LogMetadataValues;
             checkLogTCPIP.Checked = logging.LogTCPIP;
             checkLogDebug.Checked = logging.LogDebug;
             checkLogAWStats.Checked = logging.AWStatsEnabled;
@@ -73,6 +80,7 @@ namespace hMailServer.Administrator
             checkLogPOP3.Enabled = checkEnableLogging.Checked;
             checkLogIMAP.Enabled = checkEnableLogging.Checked;
             checkLogSendFetch.Enabled = checkEnableLogging.Checked && checkLogIMAP.Checked;
+            checkLogMetadataValues.Enabled = checkEnableLogging.Checked && checkLogIMAP.Checked;
             checkLogTCPIP.Enabled = checkEnableLogging.Checked;
             checkLogDebug.Enabled = checkEnableLogging.Checked;
             checkLogAWStats.Enabled = checkEnableLogging.Checked;
@@ -90,6 +98,7 @@ namespace hMailServer.Administrator
             logging.LogPOP3 = checkLogPOP3.Checked;
             logging.LogIMAP = checkLogIMAP.Checked;
             logging.LogSendFetch = checkLogSendFetch.Checked;
+            logging.LogMetadataValues = checkLogMetadataValues.Checked;
             logging.LogTCPIP = checkLogTCPIP.Checked;
             logging.LogDebug = checkLogDebug.Checked;
             logging.AWStatsEnabled = checkLogAWStats.Checked;

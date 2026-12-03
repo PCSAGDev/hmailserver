@@ -3,6 +3,7 @@
 
 #include "stdafx.h"
 #include "Utilities.h"
+#include "../Application/IniFileSettings.h"
 #include "File.h"
 #include "Time.h"
 #include "Registry.h"
@@ -100,6 +101,8 @@ namespace HM
    String
    Utilities::GetBinDirectory()
    {
+      String isolatedBin = IniFileSettings::Instance()->GetIsolatedTestBin();
+      if (!isolatedBin.IsEmpty()) return isolatedBin;
       // The install key in the registry should be enough to tell us where we're installed.
       String install_path;
       Registry registry;

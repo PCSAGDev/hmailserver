@@ -11,6 +11,9 @@ $action	   = hmailGetPostVar("action","");
 
 if($action == "save")
 {
+    $obSettings->IMAPMetadataServerAdmin = hmailGetPostVar("IMAPMetadataServerAdmin", "");
+    $obSettings->IMAPMetadataServerComment = hmailGetPostVar("IMAPMetadataServerComment", "");
+    $obSettings->IMAPMetadataEnabled = hmailGetPostVar("IMAPMetadataEnabled", 0);
 	$obSettings->WelcomeIMAP= hmailGetVar("welcomeimap",0);
 	$obSettings->MaxIMAPConnections = hmailGetVar("MaxIMAPConnections",0);
 	
@@ -57,6 +60,18 @@ $CreateDefaultSpecialUseFoldersEnabled = $obSettings->CreateDefaultSpecialUseFol
    ?>   
    
    <div class="tabber">
+      <div class="tabbertab">
+         <h2>METADATA</h2>
+         <table border="0" width="100%" cellpadding="5">
+         <?php
+            PrintCheckboxRow("IMAPMetadataEnabled", "Enabled", $obSettings->IMAPMetadataEnabled);
+            PrintPropertyEditRow("IMAPMetadataServerAdmin", "Administrator contact URI (mailto:...)", $obSettings->IMAPMetadataServerAdmin, 60);
+         ?>
+         <tr><td><?php EchoTranslation("Server comment")?></td><td>
+            <textarea name="IMAPMetadataServerComment" rows="4" cols="60"><?php echo PreprocessOutput($obSettings->IMAPMetadataServerComment); ?></textarea>
+         </td></tr>
+         </table>
+      </div>
       <div class="tabbertab">
          <h2><?php EchoTranslation("General")?></h2>       
 

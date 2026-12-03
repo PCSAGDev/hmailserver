@@ -163,6 +163,13 @@ namespace HM
    void 
    IMAPConnection::ParseData(std::shared_ptr<ByteBuffer> pByteBuffer)
    {
+      if (metadata_active_)
+      {
+         metadata_wire_.append(pByteBuffer->GetCharBuffer(), pByteBuffer->GetSize());
+         SetReceiveBinary(false);
+         EnqueueRead();
+         return;
+      }
       auto iterCommandHandler = mapCommandHandlers.find(IMAP_APPEND);
       IMAPCommand* pCommand = (*iterCommandHandler).second.get();
       IMAPCommandAppend * pCommandAppend  = static_cast<IMAPCommandAppend*>(pCommand);
@@ -177,6 +184,7 @@ namespace HM
    // Parses a client IMAP command.
    //---------------------------------------------------------------------------()
    {
+      if (HandleMetadataLine_(Request)) return;
       if (InternalParseData(Request))
          EnqueueRead();
    }

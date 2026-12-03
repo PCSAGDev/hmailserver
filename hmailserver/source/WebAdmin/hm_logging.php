@@ -17,6 +17,10 @@ if($action == "save")
 	$obLogging->LogSMTP		   = hmailGetVar("logsmtp",0);
 	$obLogging->LogPOP3	   	= hmailGetVar("logpop3",0);
 	$obLogging->LogIMAP	   	= hmailGetVar("logimap",0);
+    if ($obLogging->Enabled && $obLogging->LogIMAP) {
+        $obLogging->LogSendFetch = hmailGetPostVar("logsendfetch", 0);
+        $obLogging->LogMetadataValues = hmailGetPostVar("logmetadatavalues", 0);
+    }
 	$obLogging->LogTCPIP	      = hmailGetVar("logtcpip",0);
 	$obLogging->LogDebug	      = hmailGetVar("logdebug",0);
 	$obLogging->AwstatsEnabled  	= hmailGetVar("logawstats",0);
@@ -62,7 +66,13 @@ $KeepFilesOpen = $obLogging->KeepFilesOpen;
             PrintCheckboxRow("logapplication", "Application", $logapplication);
             PrintCheckboxRow("logsmtp", "SMTP", $logsmtp);
             PrintCheckboxRow("logpop3", "POP3", $logpop3);
-            PrintCheckboxRow("logimap", "IMAP", $logimap);
+            ?>
+            <tr><td><?php EchoTranslation("IMAP")?></td><td>
+               <label><input type="checkbox" name="logimap" value="1" <?php echo hmailCheckedIf1($logimap); ?>> IMAP</label>
+               <label style="margin-left: 1em"><input type="checkbox" name="logsendfetch" value="1" <?php echo hmailCheckedIf1($obLogging->LogSendFetch); ?>> Log SEND FETCH</label>
+               <label style="margin-left: 1em"><input type="checkbox" name="logmetadatavalues" value="1" <?php echo hmailCheckedIf1($obLogging->LogMetadataValues); ?>> Log METADATA values</label>
+            </td></tr>
+            <?php
             PrintCheckboxRow("logdebug", "Debug", $logdebug);
             PrintCheckboxRow("logtcpip", "TCP/IP", $logtcpip);
             PrintCheckboxRow("logawstats", "AWStats", $logawstats);
@@ -79,3 +89,15 @@ $KeepFilesOpen = $obLogging->KeepFilesOpen;
       PrintSaveButton();
    ?>   
 </form>
+<script>
+(function () {
+   var enabled = document.querySelector('[name="logenabled"]');
+   var imap = document.querySelector('[name="logimap"]');
+   var fetch = document.querySelector('[name="logsendfetch"]');
+   var metadata = document.querySelector('[name="logmetadatavalues"]');
+   function update() { fetch.disabled = metadata.disabled = !enabled.checked || !imap.checked; }
+   enabled.addEventListener('change', update);
+   imap.addEventListener('change', update);
+   update();
+})();
+</script>

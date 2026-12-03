@@ -71,6 +71,8 @@ namespace HM
 
       void SetLogIMAPConversations(bool newVal);
       bool GetLogIMAPConversations() const;
+      bool GetLogIMAPMetadataValues() const;
+      void SetLogIMAPMetadataValues(bool newVal);
       bool GetLogIMAPSendFetch() const;
       void SetLogIMAPSendFetch(bool newVal);
 

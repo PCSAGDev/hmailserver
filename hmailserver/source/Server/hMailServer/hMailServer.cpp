@@ -189,6 +189,29 @@ extern "C" int WINAPI _tWinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstan
    if (!vecParams.empty())
       sLastParam = vecParams[vecParams.size() - 1];
 
+   // Explicit test-only launch: never consult InstallLocation or ProgramData.
+   bool isolatedTest = sLastParam.CompareNoCase(_T("/PCSIsolatedTest")) == 0;
+   if (isolatedTest)
+   {
+      String exe = HM::Application::GetExecutableName();
+      String bin = exe.Mid(0, exe.ReverseFind(_T("\\")));
+      String root = bin.Mid(0, bin.ReverseFind(_T("\\")));
+      String ini = bin + "\\hMailServer.ini";
+      if (GetPrivateProfileInt(_T("PCSTest"), _T("Enabled"), 0, ini) != 1) return 2;
+      auto matches = [&](const wchar_t *section, const wchar_t *key, const String &expected) {
+         wchar_t value[4096] = {0};
+         GetPrivateProfileString(section,key,_T(""),value,4096,ini);
+         return String(value).CompareNoCase(expected) == 0;
+      };
+      if (!matches(_T("Database"),_T("Type"),"MSSQLCE") ||
+          !matches(_T("Database"),_T("Database"),"metadata") ||
+          !matches(_T("Directories"),_T("ProgramFolder"),root)) return 3;
+      for (auto item : {std::make_pair(L"DataFolder",L"Data"), std::make_pair(L"LogFolder",L"Logs"),
+                       std::make_pair(L"TempFolder",L"Temp"), std::make_pair(L"EventFolder",L"Events"),
+                       std::make_pair(L"DatabaseFolder",L"Database")})
+         if (!matches(L"Directories",item.first,root+"\\"+item.second)) return 4;
+      IniFileSettings::Instance()->SetIsolatedTestIni(ini);
+   }
    _AtlModule.InitializeCom();
 
    // Run registration / unregistration of the server and service.
@@ -276,7 +299,7 @@ extern "C" int WINAPI _tWinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstan
 
       HM::Application::Instance()->ExitInstance();
    }
-   else if (sLastParam.CompareNoCase(_T("/Debug")) == 0)
+   else if (isolatedTest || sLastParam.CompareNoCase(_T("/Debug")) == 0)
    {
       // --- We are running in debug mode.
       //     This is a bit ugly but should work fine
@@ -284,10 +307,31 @@ extern "C" int WINAPI _tWinMain(HINSTANCE /*hInstance*/, HINSTANCE /*hPrevInstan
       DEBUG_MODE = true;
 
       // Connect to the database and create configuration objects.
-      InitializeApplication();
+      if (isolatedTest) {
+         String error;
+         if (!HM::Application::Instance()->InitInstance(error)) return 5;
+         auto rows = HM::Application::Instance()->GetDBManager()->OpenRecordset(SQLCommand(
+            "select portprotocol, portnumber, portaddress1 from hm_tcpipports"));
+         if (!rows || rows->IsEOF() || rows->GetLongValue("portprotocol") != 5 ||
+             rows->GetLongValue("portnumber") != 11430 || rows->GetInt64Value("portaddress1") != 2130706433) return 6;
+         rows->MoveNext(); if (!rows->IsEOF()) return 7;
+         rows.reset();
+         if (!HM::Application::Instance()->StartServers()) return 8;
+      } else InitializeApplication();
 
       while(true)
       {
+         if (isolatedTest) {
+            String ini = IniFileSettings::Instance()->GetInitializationFile();
+            String stopFile = ini + ".stop";
+            if (GetFileAttributes(stopFile) != INVALID_FILE_ATTRIBUTES) {
+               HM::Application::Instance()->StopServers();
+               HM::Application::Instance()->ExitInstance();
+               return 0;
+            }
+            Sleep(100);
+            continue;
+         }
          // This thread just sits here and waits
          // until the debugger is stopped.
          Sleep(5000);

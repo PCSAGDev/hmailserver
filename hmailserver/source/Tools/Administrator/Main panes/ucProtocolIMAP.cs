@@ -15,10 +15,35 @@ namespace hMailServer.Administrator
       public ucProtocolIMAP()
       {
          InitializeComponent();
+         InitializeMetadataTab();
 
          DirtyChecker.SubscribeToChange(this, OnContentChanged);
 
          new TabOrderManager(this).SetTabOrder(TabOrderManager.TabScheme.AcrossFirst);
+      }
+
+      private readonly Controls.ucCheckbox checkMetadata = new Controls.ucCheckbox();
+      private readonly ucText textMetadataAdmin = new ucText();
+      private readonly ucText textMetadataComment = new ucText();
+
+      private void InitializeMetadataTab()
+      {
+         var page = new TabPage("METADATA");
+         checkMetadata.Text = Strings.Localize("Enabled");
+         checkMetadata.SetBounds(15, 14, 400, 24);
+         var admin = new Label { Text = Strings.Localize("Administrator contact URI (mailto:...)"), AutoSize = true };
+         admin.SetBounds(15, 48, 400, 20);
+         textMetadataAdmin.SetBounds(15, 72, 400, 24);
+         textMetadataAdmin.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+         var comment = new Label { Text = Strings.Localize("Server comment"), AutoSize = true };
+         comment.SetBounds(15, 110, 400, 20);
+         textMetadataComment.Multiline = true;
+         textMetadataComment.SetBounds(15, 134, 400, 110);
+         textMetadataComment.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+         page.Controls.AddRange(new Control[] { checkMetadata, admin, textMetadataAdmin, comment, textMetadataComment });
+         tabControl.TabPages.Add(page);
+         textMetadataAdmin.SetBounds(15, 72, page.ClientSize.Width - 30, 24);
+         textMetadataComment.SetBounds(15, 134, page.ClientSize.Width - 30, 110);
       }
 
       public void OnLeavePage()
@@ -48,6 +73,9 @@ namespace hMailServer.Administrator
       {
          hMailServer.Settings settings = APICreator.Application.Settings;
 
+         checkMetadata.Checked = settings.IMAPMetadataEnabled;
+         textMetadataAdmin.Text = settings.IMAPMetadataServerAdmin;
+         textMetadataComment.Text = settings.IMAPMetadataServerComment;
          textMaxIMAPConnections.Number = settings.MaxIMAPConnections;
          textWelcomeMessage.Text = settings.WelcomeIMAP;
 
@@ -72,6 +100,9 @@ namespace hMailServer.Administrator
       {
          hMailServer.Settings settings = APICreator.Application.Settings;
 
+         settings.IMAPMetadataServerAdmin = textMetadataAdmin.Text;
+         settings.IMAPMetadataServerComment = ((TextBox)textMetadataComment).Text;
+         settings.IMAPMetadataEnabled = checkMetadata.Checked;
          settings.MaxIMAPConnections = textMaxIMAPConnections.Number;
          settings.WelcomeIMAP = textWelcomeMessage.Text;
 

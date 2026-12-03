@@ -110,3 +110,49 @@ Die neue COM-Eigenschaft heisst `Settings.Logging.LogSendFetch` (DISPID 10001).
 Native Policytests: `powershell.exe -NoProfile -File pcs/tests/Test-IMAPLogging.ps1`.
 Ende-zu-Ende-Faelle stehen in `RegressionTests/IMAP/Fetch.cs` und benoetigen eine
 isolierte Testinstallation.
+
+## IMAP METADATA und PHPWebAdmin
+
+METADATA nach RFC 5464 ist standardmaessig aktiviert. Administrator > Settings >
+Protocols > IMAP > METADATA und PHPWebAdmin > IMAP > METADATA verwalten Aktivierung,
+Serverkommentar (/shared/comment) und Administrator-URI (/shared/admin).
+GETMETADATA/SETMETADATA unterstuetzen Server (leerer Mailboxname) und Ordner,
+private/gemeinsame Eintraege, DEPTH, MAXSIZE, NIL, leere Werte und Binaerwerte.
+Private Eintraege gehoeren dem angemeldeten Konto. Gemeinsame Servereintraege
+sind nur durch Serveradministratoren aenderbar; /shared/admin ist per IMAP immer
+schreibgeschuetzt. Optionale unsolicited-METADATA/ENABLE-Benachrichtigungen sind
+nicht implementiert. INBOX kann weiterhin nicht umbenannt werden.
+
+Grenzen: 64 KiB je Wert, 255 ASCII-Bytes je Schluessel, 128 Eintraege je
+Ordner/Server und gemeinsamem bzw. privatem Benutzerbereich, 1 MiB je Befehl.
+Aenderungen eines SET-Befehls werden gemeinsam bestaetigt oder zurueckgenommen.
+Die SQL-Tabelle hm_pcs_metadata speichert Binaerwerte verlustfrei als Hextext.
+Ordnerumbenennungen behalten die Daten; Ordner-/Kontoloeschungen bereinigen sie.
+
+Vor Installation Datenbank sichern und mit dem mitgelieferten DBUpdater von
+5713 auf PCS-Version 5714 aktualisieren. Migrationen liegen fuer alle vier
+Datenbanktypen vor. Keine automatische produktive Migration im Build.
+Upstream-Schemaaenderungen stoppen den PCS-Updateablauf zur bewussten Abstimmung;
+eine spaetere Versionsnummer darf bestehende PCS-5714-Datenbanken nicht verwechseln.
+Die eingebaute XML-Sicherung enthaelt die neue Tabelle noch nicht: Fuer eine
+vollstaendige Sicherung/Wiederherstellung ist ein Datenbankbackup erforderlich.
+
+Settings > Logging bietet "Log METADATA values", standardmaessig aus. Debug allein
+schreibt keine Werte. Bei expliziter Aktivierung werden maximal acht Werte je
+Befehl mit maximal 256 UTF-8-Bytes je Vorschau protokolliert. Zeilenumbrueche sind
+escaped, Binaerwerte/ungueltiges UTF-8 werden durch einen Groessenhinweis ersetzt.
+Aktivierte Textvorschauen koennen private Inhalte enthalten. Beide Oberflaechen
+speichern die Option unabhaengig von Log SEND FETCH und behalten ausgegraute Werte.
+PHPWebAdmin bietet ausserdem SMTP Pickup Directory inklusive Pfad und Aktivierung.
+
+Pruefungen: Test-IMAPMetadata.ps1 (native Protokoll-/Vorschautests),
+webadmin-pcs.php (mit PHP CLI), PcsMetadata.cs (NUnit-Integration).
+Test-IsolatedMetadata.ps1 erstellt eine eigene SQLCE-Datenbank unter out und startet
+nur /PCSIsolatedTest auf 127.0.0.1:11430. Zweiter Lauf mit -LogValues prueft die
+Wertevorschauen. Die Instanz wird geordnet beendet und fuer Persistenztests neu
+gestartet. /Debug ist nicht isoliert: Der Registry-Pfad hat dort Vorrang.
+PHP CLI wird fuer Release-Pruefungen benoetigt (PATH oder out/tools/php/php.exe).
+
+GitHub-Ziel: remote pcs = https://github.com/PCSAGDev/hmailserver.git,
+Branch PCSAGMods. Lokale Arbeit bleibt auf pcs/main, origin bleibt offizieller
+Upstream. Veroeffentlichung nur als normales Fast-Forward, niemals Force-Push.

@@ -477,6 +477,14 @@ namespace HM
       DispatchProcessOperationQueue_();
    }
 
+   void TCPConnection::EnqueueReadBytes(size_t count)
+   {
+      assert(count > 0);
+      exact_binary_bytes_ = count;
+      SetReceiveBinary(true);
+      EnqueueRead("");
+   }
+
    void 
    TCPConnection::AsyncRead(const AnsiString &delimiter)
    {
@@ -486,6 +494,17 @@ namespace HM
          std::bind(&TCPConnection::AsyncReadCompleted, shared_from_this(),
          std::placeholders::_1,
          std::placeholders::_2));
+
+      if (exact_binary_bytes_)
+      {
+         if (receive_buffer_.size() >= exact_binary_bytes_)
+            boost::asio::post(strand_, [AsyncReadCompletedFunction]() mutable { AsyncReadCompletedFunction(boost::system::error_code(), 0); });
+         else if (is_ssl_)
+            boost::asio::async_read(ssl_socket_, receive_buffer_, boost::asio::transfer_exactly(exact_binary_bytes_ - receive_buffer_.size()), AsyncReadCompletedFunction);
+         else
+            boost::asio::async_read(socket_, receive_buffer_, boost::asio::transfer_exactly(exact_binary_bytes_ - receive_buffer_.size()), AsyncReadCompletedFunction);
+         return;
+      }
 
       if (is_ssl_)
       {
@@ -549,10 +568,19 @@ namespace HM
          if (receive_binary_)
          {
             std::shared_ptr<ByteBuffer> pBuffer = std::shared_ptr<ByteBuffer>(new ByteBuffer());
-            pBuffer->Allocate(receive_buffer_.size());
+            size_t count = exact_binary_bytes_ ? (std::min)(exact_binary_bytes_, receive_buffer_.size()) : receive_buffer_.size();
+            if (exact_binary_bytes_ && count != exact_binary_bytes_) {
+               exact_binary_bytes_ = 0;
+               EnqueueDisconnect();
+               operation_queue_.Pop(IOOperation::BCTRead);
+               ProcessOperationQueue_(0);
+               return;
+            }
+            exact_binary_bytes_ = 0;
+            pBuffer->Allocate(count);
 
             std::istream is(&receive_buffer_);
-            is.read((char*)pBuffer->GetBuffer(), receive_buffer_.size());
+            is.read((char*)pBuffer->GetBuffer(), count);
 
             try
             {

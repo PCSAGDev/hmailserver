@@ -2,6 +2,7 @@
 // http://www.hmailserver.com
 
 #include "stdafx.h"
+#include "PersistentIMAPMetadata.h"
 
 #include "PersistentIMAPFolder.h"
 #include "PersistentACLPermission.h"
@@ -127,10 +128,7 @@ namespace HM
 
       if (deleteActualFolder)
       {
-         SQLCommand command("delete from hm_imapfolders where folderid = @FOLDERID");
-         command.AddParameter("@FOLDERID", pFolder->GetID());
-
-         bool result = Application::Instance()->GetDBManager()->Execute(command);
+         bool result = PersistentIMAPMetadata::DeleteFolder(pFolder->GetID());
 
          return result;
       }

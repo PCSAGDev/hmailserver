@@ -41,6 +41,7 @@ namespace HM
       
       void Start();
       void SetReceiveBinary(bool binary);
+      void EnqueueReadBytes(size_t count);
 
       void EnqueueWrite(const AnsiString &sData);
       void EnqueueWrite(const AnsiString &sData, const AnsiString &log_data);
@@ -154,6 +155,7 @@ namespace HM
       IOOperationQueue operation_queue_;
 
       bool receive_binary_;
+      size_t exact_binary_bytes_ = 0;
       ConnectionSecurity connection_security_;
       long remote_port_;
       String remote_ip_address_;

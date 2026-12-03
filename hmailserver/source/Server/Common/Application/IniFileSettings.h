@@ -15,6 +15,8 @@ namespace HM
 	   virtual ~IniFileSettings();
 
       void LoadSettings();
+      void SetIsolatedTestIni(const String &path) { ini_file_ = path; isolated_test_ = true; }
+      String GetIsolatedTestBin() const { return isolated_test_ ? ini_file_.Mid(0, ini_file_.ReverseFind(wchar_t(92))) : String(); }
 
       bool CheckSettings(String &sErrorMessage);
 
@@ -197,6 +199,7 @@ namespace HM
       String dns_server_;
       String database_provider_;
 
+      bool isolated_test_ = false;
       String m_sDisableAUTHList;
    };
 }

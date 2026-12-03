@@ -23,6 +23,8 @@ select hm_drop_table('hm_domain_aliases');
 
 select hm_drop_table('hm_messages');
 
+select hm_drop_table('hm_pcs_metadata');
+
 select hm_drop_table('hm_message_metadata');
 
 select hm_drop_table('hm_dbversion');
@@ -838,8 +840,13 @@ insert into hm_tcpipports (portprotocol, portnumber, portaddress1, portaddress2,
 
 insert into hm_tcpipports (portprotocol, portnumber, portaddress1, portaddress2, portconnectionsecurity, portsslcertificateid) values (5, 143, 0, NULL, 0, 0);
 
-insert into hm_dbversion values (5713);
+create table hm_pcs_metadata (scopeid bigint not null, ownerid bigint not null, entryname varchar(255) not null, entryvalue text not null, primary key (scopeid, ownerid, entryname));
+
+insert into hm_dbversion values (5714);
 
 insert into hm_settings (settingname, settingstring, settinginteger) values ('SmtpPickupDirEnable', '', 0);
 
 insert into hm_settings (settingname, settingstring, settinginteger) values ('SmtpPickupDirPath', '', 0);
+
+
+insert into hm_settings (settingname, settingstring, settinginteger) values ('PcsIMAPMetadataEnabled', '', 1);

@@ -284,11 +284,14 @@ namespace HM
    DatabaseConnectionManager::BeginTransaction(String &sErrorMessage)
    {
       std::shared_ptr<DALConnection> pDALConnection = GetConnection_();
-      if (!pDALConnection->BeginTransaction(sErrorMessage))
-      {
-         // Could not start database transaction.
-         std::shared_ptr<DALConnection> pEmpty;
-         return pEmpty;
+      try {
+         if (!pDALConnection->BeginTransaction(sErrorMessage)) {
+            ReleaseConnection_(pDALConnection);
+            return nullptr;
+         }
+      } catch (...) {
+         ReleaseConnection_(pDALConnection);
+         throw;
       }
 
       return pDALConnection;
@@ -297,7 +300,15 @@ namespace HM
    bool
    DatabaseConnectionManager::CommitTransaction(std::shared_ptr<DALConnection> pConnection, String &sErrorMessage)
    {
-      bool bResult = pConnection->CommitTransaction(sErrorMessage);
+      bool bResult;
+      try {
+         bResult = pConnection->CommitTransaction(sErrorMessage);
+         if (!bResult) { String rollbackError; pConnection->RollbackTransaction(rollbackError); }
+      } catch (...) {
+         try { String rollbackError; pConnection->RollbackTransaction(rollbackError); } catch (...) {}
+         ReleaseConnection_(pConnection);
+         throw;
+      }
       ReleaseConnection_(pConnection);
 
       return bResult;
@@ -306,7 +317,9 @@ namespace HM
    bool
    DatabaseConnectionManager::RollbackTransaction(std::shared_ptr<DALConnection> pConnection, String &sErrorMessage)
    {
-      bool bResult = pConnection->RollbackTransaction(sErrorMessage);
+      bool bResult;
+      try { bResult = pConnection->RollbackTransaction(sErrorMessage); }
+      catch (...) { ReleaseConnection_(pConnection); throw; }
       ReleaseConnection_(pConnection);
 
       return bResult;

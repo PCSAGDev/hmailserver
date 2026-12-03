@@ -40,6 +40,18 @@ try {
     if ($LASTEXITCODE) { throw 'PCS-Pruefung fehlgeschlagen.' }
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\tests\Test-IMAPLogging.ps1"
     if ($LASTEXITCODE) { throw 'IMAP logging regression tests failed.' }
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$PSScriptRoot\tests\Test-IMAPMetadata.ps1"
+    if ($LASTEXITCODE) { throw 'METADATA protocol tests failed.' }
+    $php = Join-Path $root 'out\tools\php\php.exe'
+    if (!(Test-Path $php)) { $phpCommand = Get-Command php -ErrorAction SilentlyContinue; if ($phpCommand) { $php = $phpCommand.Source } }
+    if (!(Test-Path $php)) { throw 'PHP CLI is required to validate the PCS WebAdmin pages.' }
+    foreach ($page in 'hm_smtp.php','hm_logging.php','hm_imap.php') {
+        & $php -n -l "$root\hmailserver\source\WebAdmin\$page"
+        if ($LASTEXITCODE) { throw "PHP syntax check failed: $page" }
+    }
+    & $php -n "$PSScriptRoot\tests\webadmin-pcs.php"
+    if ($LASTEXITCODE) { throw 'PCS WebAdmin regression checks failed.' }
+
     $version = (Get-Content VERSION -Raw).Trim()
     $files = @('hmailserver/source/Server/Common/Application/Version.h',
         'hmailserver/installation/section_setup_64.iss', 'hmailserver/source/WebAdmin/include_versioncheck.php')

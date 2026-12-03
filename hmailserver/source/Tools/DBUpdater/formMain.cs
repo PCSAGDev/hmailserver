@@ -185,6 +185,7 @@ namespace DBUpdater
          _upgradeScripts.Add(new UpgradeScript(5710, 5711));
          _upgradeScripts.Add(new UpgradeScript(5711, 5712));
          _upgradeScripts.Add(new UpgradeScript(5712, 5713));
+         _upgradeScripts.Add(new UpgradeScript(5713, 5714));
       }
 
       private void buttonClose_Click(object sender, EventArgs e)
@@ -300,6 +301,8 @@ namespace DBUpdater
                return "hMailServer 5.7 (5705)";
             case 5708:
                return "hMailServer 5.7 (5708)";
+            case 5714:
+               return "hMailServer PCS METADATA (5714)";
             case 5709:
                return "hMailServer 5.7 (5709)";
             case 5710:

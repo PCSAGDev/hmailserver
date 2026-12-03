@@ -20,6 +20,8 @@ namespace HM
       
       std::shared_ptr<IMAPConfiguration> pConfig = Configuration::Instance()->GetIMAPConfiguration();
 
+      if (pConfig->GetMetadataEnabled()) sResponse += " METADATA";
+
       if (pConfig->GetUseIMAPIdle())
          sResponse += " IDLE";
 

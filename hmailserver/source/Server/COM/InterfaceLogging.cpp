@@ -707,3 +707,40 @@ InterfaceLogging::put_LogSendFetch(VARIANT_BOOL newVal)
    }
 }
 
+
+STDMETHODIMP
+InterfaceLogging::get_LogMetadataValues(VARIANT_BOOL *pVal)
+{
+   try
+   {
+      if (!config_)
+         return GetAccessDenied();
+
+      *pVal = config_->GetLogIMAPMetadataValues() ? VARIANT_TRUE : VARIANT_FALSE;
+
+      return S_OK;
+   }
+   catch (...)
+   {
+      return COMError::GenerateGenericMessage();
+   }
+}
+
+STDMETHODIMP
+InterfaceLogging::put_LogMetadataValues(VARIANT_BOOL newVal)
+{
+   try
+   {
+      if (!config_)
+         return GetAccessDenied();
+
+      config_->SetLogIMAPMetadataValues(newVal == VARIANT_TRUE);
+
+      return S_OK;
+   }
+   catch (...)
+   {
+      return COMError::GenerateGenericMessage();
+   }
+}
+

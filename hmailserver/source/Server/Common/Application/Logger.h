@@ -58,7 +58,8 @@ namespace HM
          LSIMAP = 64,
          LSEvents = 128,
          LSKeepFilesOpen = 256,
-         LSIMAPSendFetch = 512
+         LSIMAPSendFetch = 512,
+         LSIMAPMetadataValues = 1024
       };
 
       enum LogType
@@ -96,6 +97,7 @@ namespace HM
 
       bool GetLogPOP3() { return (GetLogMask() & Logger::LSPOP3) != 0; }
       bool GetLogIMAP() { return (GetLogMask() & Logger::LSIMAP) != 0; }
+      bool GetLogIMAPMetadataValues() { return (GetLogMask() & Logger::LSIMAPMetadataValues) != 0; }
       bool GetLogIMAPSendFetch() { return (GetLogMask() & Logger::LSIMAPSendFetch) != 0; }
       bool GetLogSMTP() { return (GetLogMask() & Logger::LSSMTP) != 0; }
       bool GetLogDebug() const; 

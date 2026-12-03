@@ -11,6 +11,10 @@ $action	   = hmailGetPostVar("action","");
 
 if($action == "save")
 {
+    // PCS: persist the directory before enabling the live pickup worker.
+    $obSettings->SMTPPickupDirPath = hmailGetPostVar("SMTPPickupDirPath", "");
+    $obSettings->SMTPPickupDirEnabled = hmailGetPostVar("SMTPPickupDirEnabled", 0);
+
 	// General
 	$obSettings->MaxSMTPConnections = hmailGetVar("maxsmtpconnections",0);
 	$obSettings->WelcomeSMTP 	    = hmailGetVar("welcomesmtp",0);
@@ -237,6 +241,15 @@ $SMTPConnectionSecurity = $obSettings->SMTPConnectionSecurity == CONNECTION_SECU
          ?>
 		 
       	</table>
+      </div>
+      <div class="tabbertab">
+         <h2><?php EchoTranslation("Pickup Directory")?></h2>
+         <table border="0" width="100%" cellpadding="5">
+         <?php
+            PrintCheckboxRow("SMTPPickupDirEnabled", "Enabled", $obSettings->SMTPPickupDirEnabled);
+            PrintPropertyEditRow("SMTPPickupDirPath", "Directory", $obSettings->SMTPPickupDirPath, 60);
+         ?>
+         </table>
       </div>
     </div>
 

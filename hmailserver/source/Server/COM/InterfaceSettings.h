@@ -283,6 +283,15 @@ END_COM_MAP()
    STDMETHOD(put_SMTPPickupDirPath)(/*[in]*/ BSTR newVal);
    //Note: PCS AG SmtpPickup Directory Changining End
 
+   STDMETHOD(get_IMAPMetadataEnabled)(VARIANT_BOOL* pVal);
+   STDMETHOD(put_IMAPMetadataEnabled)(VARIANT_BOOL newVal);
+
+   STDMETHOD(get_IMAPMetadataServerComment)(BSTR* pVal);
+   STDMETHOD(put_IMAPMetadataServerComment)(BSTR newVal);
+
+   STDMETHOD(get_IMAPMetadataServerAdmin)(BSTR* pVal);
+   STDMETHOD(put_IMAPMetadataServerAdmin)(BSTR newVal);
+
    bool LoadSettings();
 
 private:

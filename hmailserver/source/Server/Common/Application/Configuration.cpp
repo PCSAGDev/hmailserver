@@ -331,6 +331,26 @@ namespace HM
    }
 
    bool
+   Configuration::GetLogIMAPMetadataValues() const
+   {
+      return (GetSettings()->GetLong(PROPERTY_LOGGING)& Logger::LSIMAPMetadataValues) ? true : false;
+   }
+
+   void
+   Configuration::SetLogIMAPMetadataValues(bool newVal)
+   {
+      int iLogging = GetSettings()->GetLong(PROPERTY_LOGGING);
+
+      if (newVal)
+         iLogging = iLogging | Logger::LSIMAPMetadataValues;
+      else
+         iLogging = iLogging & ~Logger::LSIMAPMetadataValues;
+
+      // Save setting
+      GetSettings()->SetLong(PROPERTY_LOGGING, iLogging);
+   }
+
+   bool
    Configuration::GetLogIMAPSendFetch() const
    {
       return (GetSettings()->GetLong(PROPERTY_LOGGING)& Logger::LSIMAPSendFetch) ? true : false;

@@ -256,7 +256,7 @@ The below scripts will automatically locate prerequisites. They must be run usin
 
 ### Required PCS extensions in future hMailServer versions
 
-Preserve both extensions below whenever merging or porting a new upstream version.
+Preserve all extensions below whenever merging or porting a new upstream version.
 They are permanent requirements of this fork, including their UI, COM properties,
 persisted settings, server behavior and regression tests. Do not resolve merge
 conflicts by dropping PCS code or replacing whole modified files with upstream
@@ -308,7 +308,7 @@ behaviors. Remove or change them only on an explicit user request.
 
 #### Required checks after upstream updates
 
-- Review upstream changes affecting either extension, even after a conflict-free
+- Review upstream changes affecting any PCS extension, even after a conflict-free
   merge. Keep the PCS Watchdog route-ID initialization, copying and 64-bit width
   from the original import as well.
 - Run `python pcs/check-integration.py` to check upstream COM method order,
@@ -323,3 +323,43 @@ behaviors. Remove or change them only on an explicit user request.
 - Keep `pcs/README.md` current with migrations or behavioral changes and retain
   `pcs/import-manifest.json` as the historical source record. The original legacy
   directory remains read-only throughout all updates.
+
+#### IMAP METADATA (RFC 5464) and WebAdmin
+
+- Preserve GETMETADATA/SETMETADATA, METADATA capability, server/mailbox scopes,
+  /shared and per-account /private entries, DEPTH, MAXSIZE/LONGENTRIES, NIL deletion,
+  empty values, UTF-8 and binary literal8. Do not announce ENABLE or send unsolicited
+  METADATA notifications: these optional features are not implemented.
+- Preserve the exact-byte TCP reader: consume only the advertised literal length,
+  retain pipelined input, accept zero-length/multiple literals, and enforce bounds.
+- Retain ACL lookup plus one content right, authenticated-only access, read-only
+  /shared/admin over IMAP, and server-admin-only shared server writes. SET is atomic.
+- Keep hm_pcs_metadata, binary-safe hex storage, owner isolation, 65536-byte value
+  limits and 128 entries per shared/private scope. Follow folder IDs on rename;
+  delete metadata transactionally with folders/accounts. Never drop stored values
+  to resolve conflicts. INBOX rename remains unsupported by upstream.
+- PCS schema 5714 extends upstream 5713. Retain all four 5713->5714 migrations,
+  fresh schemas and DBUpdater entries. Run pcs/check-metadata-upstream.py before
+  merging. Any upstream schema version change requires a designed migration for
+  already-upgraded PCS installations; never reinterpret an existing 5714 database.
+- Preserve Settings.IMAPMetadataEnabled, IMAPMetadataServerComment and
+  IMAPMetadataServerAdmin (IInterfaceSettings DISPIDs 10003-10005), both Administrator
+  and PHPWebAdmin controls, and server-admin authorization.
+- Preserve Logging.LogMetadataValues (IInterfaceLogging DISPID 10002, mask 1024),
+  default false and independent of Debug. Both logging UIs must expose exactly
+  "Log METADATA values" beside IMAP. When off, omit values from input/output logs.
+  When on, log at most 8 previews per command and 256 UTF-8 bytes per value;
+  escape line breaks and mask binary/invalid UTF-8 data with length only.
+- Preserve PHPWebAdmin PickupDir path-before-enable saving, Log SEND FETCH and
+  METADATA settings; keep server-admin restrictions, CSRF fields and HTML escaping.
+- Run native Test-IMAPMetadata.ps1, webadmin-pcs.php and compile PcsMetadata.cs.
+  Live checks use Test-IsolatedMetadata.ps1 (with and without -LogValues), SQLCE,
+  loopback port 11430 and the explicit /PCSIsolatedTest mode. NEVER use /Debug or
+  /Test for isolation: normal lookup may select the installed server via registry.
+  The test mode must validate its local INI and database/port before starting;
+  stop through its .ini.stop marker and verify persistence after restart.
+- The complete upstream NUnit suite still requires a separate disposable COM
+  installation. Native XML backups do not include hm_pcs_metadata yet; use a full
+  database backup for METADATA. Preserve and document this limitation until fixed.
+- Official upstream remains origin. PCS publication target is remote pcs,
+  https://github.com/PCSAGDev/hmailserver.git, branch PCSAGMods. Never force-push.

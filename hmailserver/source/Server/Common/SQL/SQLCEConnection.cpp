@@ -610,9 +610,8 @@ namespace HM
          {
             const String &value = parameter.GetStringValue();
 
-            VARIANT stringType;
-            stringType.vt = VT_BSTR;
-            stringType.bstrVal  = _bstr_t(value);
+            // Own the BSTR until ADO has copied it; a temporary _bstr_t leaves a dangling pointer.
+            _variant_t stringType(value.c_str());
 
             // The length must be higher than 0. Also, we set a fixed length on most queries
             // to prevent execution plan cache spamming. In the case where the data length is higher
@@ -624,7 +623,7 @@ namespace HM
             else
                length = value.GetLength();
 
-            adoCommand->Parameters->Append(adoCommand->CreateParameter(_bstr_t(parameterName),adWChar,adParamInput, length, stringType));
+            adoCommand->Parameters->Append(adoCommand->CreateParameter(_bstr_t(parameterName),length > 4000 ? adLongVarWChar : adVarWChar,adParamInput, length, stringType));
          }
       }
    }

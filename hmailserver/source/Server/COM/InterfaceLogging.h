@@ -95,6 +95,8 @@ public:
    STDMETHOD(get_CurrentErrorLog)(/*[out, retval]*/ BSTR *pVal);
    STDMETHOD(get_CurrentAwstatsLog)(/*[out, retval]*/ BSTR *pVal);
    STDMETHOD(get_CurrentDefaultLog)(/*[out, retval]*/ BSTR *pVal);
+   STDMETHOD(get_LogMetadataValues)(VARIANT_BOOL *pVal);
+   STDMETHOD(put_LogMetadataValues)(VARIANT_BOOL newVal);
    STDMETHOD(get_LogSendFetch)(VARIANT_BOOL *pVal);
    STDMETHOD(put_LogSendFetch)(VARIANT_BOOL newVal);
 private:

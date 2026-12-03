@@ -250,3 +250,8 @@ namespace HM
 
 
 }
+
+namespace HM {
+bool IMAPConfiguration::GetMetadataEnabled() const { return GetSettings_()->GetBool("PcsIMAPMetadataEnabled"); }
+void IMAPConfiguration::SetMetadataEnabled(bool value) { GetSettings_()->SetBool("PcsIMAPMetadataEnabled",value); }
+}
