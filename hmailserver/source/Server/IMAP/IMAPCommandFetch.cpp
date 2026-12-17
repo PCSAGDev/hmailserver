@@ -52,11 +52,6 @@ namespace HM
       if (sMailNo.IsEmpty())
          return IMAPResult(IMAPResult::ResultBad, "No mail number specified");
 
-      IMAPResult result = pFetch->DoForMails(pConnection, sMailNo, pArgument);
-
-      if (result.GetResult() == IMAPResult::ResultOK)
-         pConnection->SendAsciiData(pArgument->Tag() + " OK FETCH completed\r\n");
-
-      return result;
+      return IMAPCommandRangeAction::Run(pConnection, pFetch, sMailNo, pArgument, "FETCH completed");
    }
 }

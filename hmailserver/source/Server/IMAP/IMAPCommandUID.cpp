@@ -132,12 +132,7 @@ namespace HM
 
       // Execute the command. If we have gotten this far, it means that the syntax
       // of the command is correct. If we fail now, we should return NO. 
-      IMAPResult result = command_->DoForMails(pConnection, sMailNo, pArgument);
-
-      if (result.GetResult() == IMAPResult::ResultOK)
-         pConnection->SendAsciiData(command_->GetUntaggedResponse(pConnection) + pArgument->Tag() + " OK " + command_->GetResponseCode() + "UID completed\r\n");
-
-      return result;
+      return IMAPCommandRangeAction::Run(pConnection, command_, sMailNo, pArgument, "UID completed");
    }
 
 }

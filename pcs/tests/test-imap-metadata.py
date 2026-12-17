@@ -72,9 +72,33 @@ a.send(b'B SETMETADATA INBOX (/private/comment {65536}\r\n');check(a.f.readline(
 response=a.ok(b'GETMETADATA INBOX /private/comment')
 check(large in response,'64 KiB storage round-trip: response bytes='+str(len(response))+' prefix='+repr(response[:100]))
 a.ok(b'SETMETADATA INBOX (/private/vendor/pcsag/persist "persist-me")')
+# Cross the 1 MiB pause threshold, then verify pipelining and the PCS logging policy.
+message=b'Subject: PCS FETCH\r\n\r\n'+(b'z'*1022+b'\r\n')*600
+for n in range(3):
+ tag=b'APP'+str(n).encode()
+ a.send(tag+b' APPEND INBOX {'+str(len(message)).encode()+b'}\r\n')
+ check(a.f.readline().startswith(b'+'),'APPEND continuation')
+ a.send(message+b'\r\n')
+ check(tag+b' OK' in a.until(tag),'APPEND completed')
+a.ok(b'SELECT INBOX')
+for cmd in (b'FETCH',b'UID FETCH'):
+ a.send(b'F1 '+cmd+b' 1:* (UID BODY.PEEK[])\r\nF2 NOOP\r\n')
+ lines=[]
+ while True:
+  line=a.f.readline()
+  if not line: raise AssertionError('EOF during FETCH')
+  lines.append(line)
+  if line.startswith(b'F2 '): break
+ data=b''.join(lines)
+ check(data.count(message)==3,'all three FETCH literals delivered intact')
+ check(data.count(b'F1 OK ')==1 and lines[-1].startswith(b'F2 OK'),'FETCH completion before NOOP')
+check(b' BAD ' in a.command(b'FETCH 1::2 FLAGS'),'invalid message set rejected')
+check(b'persist-me' in a.ok(b'GETMETADATA INBOX /private/vendor/pcsag/persist'),'METADATA after resumed FETCH')
 a.close();b.close()
 time.sleep(.5)
 logs='\n'.join(p.read_text(encoding='utf-8',errors='replace') for p in (args.root/'Logs').glob('*.log'))
+check('F1 OK FETCH completed' in logs and 'F1 OK UID completed' in logs,'FETCH completions logged')
+check(('SENT: * 1 FETCH (' in logs)==args.values,'FETCH data follows logging preference across pauses')
 check((with_log_marker.decode() in logs)==args.values,'Logging opt-in independent of Debug')
 if args.values:
  check('<binary 5 bytes>' in logs,'Binary values masked')

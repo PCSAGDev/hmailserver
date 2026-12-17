@@ -177,3 +177,9 @@ PHP CLI wird fuer Release-Pruefungen benoetigt (PATH oder out/tools/php/php.exe)
 GitHub-Ziel: remote pcs = https://github.com/PCSAGDev/hmailserver.git,
 Branch PCSAGMods. Lokale Arbeit bleibt auf pcs/main, origin bleibt offizieller
 Upstream. Veroeffentlichung nur als normales Fast-Forward, niemals Force-Push.
+
+PCS 8 integriert die beiden Upstream-Commits zu #721 aus origin/5.7.3 bis
+8fdef22b0 auf dem unveraenderten master 61f8ebb0b. Grosse FETCH-Antworten
+pausieren beim Versand. Der isolierte Test prueft FETCH und UID FETCH mit
+mehr als 1 MiB, nachfolgendem NOOP und METADATA. Im zweiten Durchlauf mit
+-LogValues sind beide PCS-Loggingoptionen im Testprofil eingeschaltet.

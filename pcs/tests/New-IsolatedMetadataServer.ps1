@@ -55,7 +55,7 @@ Exec 'update hm_dbversion set value=5713'
 foreach ($part in ([IO.File]::ReadAllText("$root\hmailserver\source\DBScripts\Upgrade5713to5714MSSQLCE.sql") -split "`r`n`r`n")) {
     if ($part.Trim()) { Exec $part.Trim() }
 }
-$mask = if ($LogValues) { 1121 } else { 97 }
+$mask = if ($LogValues) { 1633 } else { 97 }
 Exec "update hm_settings set settinginteger=$mask where settingname='logging'"
 Exec "update hm_settings set settingstring='PCS isolated METADATA' where settingname='welcomeimap'"
 Exec 'delete from hm_tcpipports'

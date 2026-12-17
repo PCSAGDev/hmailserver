@@ -127,6 +127,7 @@
     <Compile Include="Stress\IMAP\UidPlusStressTests.cs" />
     <Compile Include="Stress\POP3\OversizedUidlResponseTests.cs" />
     <Compile Include="Stress\Scripting\MemoryUsage.cs" />    
+    <Compile Include="Details\IMAP\FetchBackpressureTests.cs" />
     <Compile Include="TestResources.Designer.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>

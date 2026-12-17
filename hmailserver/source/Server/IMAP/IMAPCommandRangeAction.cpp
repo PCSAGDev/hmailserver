@@ -18,7 +18,13 @@
 namespace HM
 {
    IMAPCommandRangeAction::IMAPCommandRangeAction() :
-      is_uid_(false)
+      is_uid_(false),
+      may_pause_(false),
+      next_target_(0),
+      resolved_until_(0),
+      resolved_removal_count_(0),
+      any_missing_(false),
+      policy_(MissingMessagePolicy::Ignore)
    {
 
    }
@@ -51,34 +57,34 @@ namespace HM
       // The message numbers are resolved against this session's view, so they mean the same
       // messages they meant when the client was told about them, regardless of what other
       // sessions have done to the folder since.
-      std::vector<std::pair<int, IMAPViewEntry>> targets;
-
-      if (!ResolveTargets(view, sMailNos, is_uid_, targets))
+      if (!ResolveTargets(view, sMailNos, is_uid_, targets_))
          return IMAPResult(IMAPResult::ResultBad, "Incorrect message set.");
 
       IMAPResult prepare_result = Prepare(pConnection, pArgument);
       if (prepare_result.GetResult() != IMAPResult::ResultOK)
          return prepare_result;
 
-      if (targets.empty())
+      if (targets_.empty())
          return IMAPResult();
 
       std::set<__int64> message_ids;
-      for (const auto &target : targets)
+      for (const auto &target : targets_)
          message_ids.insert(target.second.message_id);
 
       auto messages = pConnection->GetCurrentFolder()->GetMessages();
 
-      std::map<__int64, std::shared_ptr<Message>> resolved_messages;
+      // Read before the lookup, so a removal during it is noticed on resume.
+      resolved_from_ = messages;
+      resolved_removal_count_ = messages->GetRemovalCount();
 
       if (UsesLiveMessages())
       {
          // The caller updates the message, so it needs the objects the collection holds.
-         resolved_messages = messages->GetItemsByIds(message_ids);
+         resolved_messages_ = messages->GetItemsByIds(message_ids);
       }
       else
       {
-         resolved_messages = messages->GetCopyByIds(message_ids);
+         resolved_messages_ = messages->GetCopyByIds(message_ids);
       }
 
       /*
@@ -87,42 +93,137 @@ namespace HM
          time we're allowed to send an EXPUNGE - so how the command reacts depends on how it's
          addressed. The UID variants ignore it (RFC 3501 6.4.8), the others report it.
       */
-      MissingMessagePolicy policy = is_uid_ ? MissingMessagePolicy::Ignore : GetMissingMessagePolicy();
+      policy_ = is_uid_ ? MissingMessagePolicy::Ignore : GetMissingMessagePolicy();
 
-      bool any_missing = false;
+      any_missing_ = false;
 
-      for (const auto &target : targets)
+      for (const auto &target : targets_)
       {
-         if (resolved_messages.find(target.second.message_id) != resolved_messages.end())
+         if (resolved_messages_.find(target.second.message_id) != resolved_messages_.end())
             continue;
 
          view->MarkVanished(target.second.message_id);
-         any_missing = true;
+         any_missing_ = true;
       }
 
-      if (any_missing && policy == MissingMessagePolicy::FailBeforeActing)
+      if (any_missing_ && policy_ == MissingMessagePolicy::FailBeforeActing)
          return IMAPResult(IMAPResult::ResultNo, "[EXPUNGEISSUED] Some of the messages no longer exist.");
 
-      for (const auto &target : targets)
-      {
-         auto iter = resolved_messages.find(target.second.message_id);
+      argument_ = pArgument;
+      next_target_ = 0;
+      resolved_until_ = targets_.size();
 
-         if (iter == resolved_messages.end())
+      return ContinueForMails_(pConnection);
+   }
+
+   IMAPResult
+   IMAPCommandRangeAction::ContinueForMails_(std::shared_ptr<IMAPConnection> pConnection)
+   {
+      while (next_target_ < targets_.size())
+      {
+         if (next_target_ >= resolved_until_)
+            ResolveNext_(pConnection);
+
+         const auto &target = targets_[next_target_++];
+         auto iter = resolved_messages_.find(target.second.message_id);
+
+         if (iter == resolved_messages_.end())
             continue;
 
-         IMAPResult result = DoAction(pConnection, target.first, (*iter).second, pArgument);
+         IMAPResult result = DoAction(pConnection, target.first, (*iter).second, argument_);
 
          if (result.GetResult() != IMAPResult::ResultOK)
          {
             RollBack(pConnection);
             return result;
          }
+
+
+         // The queued responses are released only after this handler returns.
+         if (may_pause_ && next_target_ < targets_.size() && ShouldPause())
+            return IMAPResult(IMAPResult::ResultPending, "");
       }
 
-      if (any_missing && policy == MissingMessagePolicy::ReportAfterActing)
+      if (any_missing_ && policy_ == MissingMessagePolicy::ReportAfterActing)
          return IMAPResult(IMAPResult::ResultNo, "[EXPUNGEISSUED] Some of the messages no longer exist.");
 
       return IMAPResult();
+   }
+
+   void
+   IMAPCommandRangeAction::ResolveNext_(std::shared_ptr<IMAPConnection> pConnection)
+   {
+      // A window, so a command that pauses often doesn't copy the rest of the folder each time.
+      size_t end = std::min(targets_.size(), next_target_ + ResolveWindow);
+
+      std::set<__int64> message_ids;
+      for (size_t i = next_target_; i < end; i++)
+         message_ids.insert(targets_[i].second.message_id);
+
+      resolved_until_ = end;
+
+      auto messages = pConnection->GetCurrentFolder()->GetMessages();
+      resolved_from_ = messages;
+      resolved_removal_count_ = messages->GetRemovalCount();
+      resolved_messages_ = UsesLiveMessages() ? messages->GetItemsByIds(message_ids) : messages->GetCopyByIds(message_ids);
+
+      auto view = pConnection->GetCurrentFolderView();
+      for (__int64 message_id : message_ids)
+      {
+         if (resolved_messages_.find(message_id) != resolved_messages_.end())
+            continue;
+
+         view->MarkVanished(message_id);
+         any_missing_ = true;
+      }
+   }
+
+   IMAPResult
+   IMAPCommandRangeAction::Run(std::shared_ptr<IMAPConnection> pConnection, std::shared_ptr<IMAPCommandRangeAction> command, const String &sMailNos, std::shared_ptr<IMAPCommandArgument> pArgument, const String &completed)
+   {
+      command->may_pause_ = true;
+
+      IMAPResult result = command->DoForMails(pConnection, sMailNos, pArgument);
+      return Complete_(pConnection, command, pArgument, completed, result);
+   }
+
+   IMAPResult
+   IMAPCommandRangeAction::Complete_(std::shared_ptr<IMAPConnection> pConnection, std::shared_ptr<IMAPCommandRangeAction> command, std::shared_ptr<IMAPCommandArgument> pArgument, const String &completed, const IMAPResult &result)
+   {
+      if (result.GetResult() == IMAPResult::ResultPending)
+      {
+         // The connection holds the continuation, so it must not hold the connection.
+         pConnection->SetCommandContinuation(pArgument->Tag(), [command, pArgument, completed](std::shared_ptr<IMAPConnection> connection)
+         {
+            // Look the messages up again only if some may have been expunged meanwhile, since
+            // a lookup walks the whole folder.
+            auto messages = connection->GetCurrentFolder()->GetMessages();
+            if (messages != command->resolved_from_ || messages->GetRemovalCount() != command->resolved_removal_count_)
+               command->resolved_until_ = command->next_target_;
+
+            return Complete_(connection, command, pArgument, completed, command->ContinueForMails_(connection));
+         });
+      }
+      else
+      {
+         // The UID command keeps the command object until the next UID command.
+         command->ReleaseState_();
+
+         if (result.GetResult() == IMAPResult::ResultOK)
+            pConnection->SendAsciiData(command->GetUntaggedResponse(pConnection) + pArgument->Tag() + " OK " + command->GetResponseCode() + completed + "\r\n");
+      }
+
+      return result;
+   }
+
+   void
+   IMAPCommandRangeAction::ReleaseState_()
+   {
+      targets_.clear();
+      targets_.shrink_to_fit();
+      resolved_messages_.clear();
+      resolved_from_.reset();
+      argument_.reset();
    }
 
    bool
