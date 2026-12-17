@@ -584,11 +584,6 @@ namespace RegressionTests.Shared
       /// <summary>
       ///    Appends a message and returns the full server response, including the tagged line.
       /// </summary>
-      public string Append(string folderName, string messageData)
-      {
-         return SendSingleCommandWithLiteral("A40 APPEND \"" + folderName + "\" {" + messageData.Length + "}", messageData);
-      }
-
       public void SendRaw(string s)
       {
          _tcpConnection.Send(s);
